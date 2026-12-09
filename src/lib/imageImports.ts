@@ -50,6 +50,12 @@ import flower5 from "@/assets/flowers/flower 5.jpg?responsive";
 import sistaEvents from "@/assets/sista-events.jpeg?responsive";
 import sabout from "@/assets/sabout.jpeg?responsive";
 import sistalogo from "@/assets/sistalogo.svg";
+// Pre-rendered from @/assets/dec.sista logo.svg for sharp high-DPI rendering & fast splash load
+import decSistaLogo128 from "@/assets/dec-sista-logo-128.webp";
+import decSistaLogo256 from "@/assets/dec-sista-logo-256.webp";
+import decSistaLogo512 from "@/assets/dec-sista-logo-512.webp";
+
+const decSistaLogoSrcSet = `${decSistaLogo128} 128w, ${decSistaLogo256} 256w, ${decSistaLogo512} 512w`;
 
 export const images = {
   lights: { light1, light2, light3, light4, light5 },
@@ -59,5 +65,11 @@ export const images = {
   flatware: { flatware2, flatware4, flatware5 },
   others: { other1, other3, other4, other5, other6, other7, other8, other9 },
   flowers: { flower1, flower2, flower3, flower4, flower5 },
-  misc: { sistaEvents, sabout, sistalogo },
+  misc: {
+    sistaEvents,
+    sabout,
+    sistalogo,
+    decSistaLogo: decSistaLogo256,
+    decSistaLogoSrcSet,
+  },
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import sistaLogo from "@/assets/sistalogo.svg";
+import { images } from "@/lib/imageImports";
 
 export const LoadingBalloon = () => {
   return (
@@ -16,10 +16,17 @@ export const LoadingBalloon = () => {
 
         {/* Logo with balloon inflation */}
         <div className="animate-[balloonInflate_1.8s_cubic-bezier(0.22,1,0.36,1)_forwards] opacity-0">
-          <div className="flex h-20 w-20 sm:h-24 sm:w-24 items-center justify-center">
+          <div className="flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center">
             <img
-              src={sistaLogo}
+              src={images.misc.decSistaLogo}
+              srcSet={images.misc.decSistaLogoSrcSet}
+              sizes="(min-width: 640px) 112px, 96px"
               alt="Sista Events"
+              width={112}
+              height={112}
+              loading="eager"
+              decoding="sync"
+              fetchPriority="high"
               className="h-full w-full object-contain animate-[logoGlow_2.5s_ease-in-out_infinite_1.8s]"
             />
           </div>

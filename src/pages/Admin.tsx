@@ -43,9 +43,13 @@ const Admin: React.FC = () => {
               <div className="flex justify-between items-center gap-1 sm:gap-4 flex-nowrap">
                 <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                   <img
-                    src={images.misc.sistalogo}
+                    src={images.misc.decSistaLogo}
+                    srcSet={images.misc.decSistaLogoSrcSet}
+                    sizes="(min-width: 1024px) 58px, 48px"
                     alt="Sista Events logo"
-                    className="logo-icon "
+                    className="logo-icon"
+                    width={58}
+                    height={58}
                     loading="eager"
                     decoding="sync"
                     fetchpriority="high"

@@ -117,14 +117,16 @@ export const Header = () => {
             aria-label="Go to homepage"
           >
             <img
-              src={images.misc.sistalogo}
+              src={images.misc.decSistaLogo}
+              srcSet={images.misc.decSistaLogoSrcSet}
+              sizes="(min-width: 1024px) 64px, 52px"
               alt="Sista Events and Rentals"
-              className="logo-icon transition-transform duration-300 group-hover:scale-110"
+              className="logo-icon transition-transform duration-300 group-hover:scale-105"
               loading="eager"
               decoding="sync"
-              fetchpriority="high"
-              width={48}
-              height={48}
+              fetchPriority="high"
+              width={64}
+              height={64}
             />
             <div className="inline-flex items-center min-w-0 max-w-[calc(100vw-8rem)] sm:max-w-none">
               <p className="text-sm sm:text-base md:text-lg lg:text-xl font-bold bg-linear-to-r from-[#FFD700] to-accent to-primary bg-clip-text text-transparent truncate whitespace-nowrap drop-shadow-sm">
@@ -134,15 +136,16 @@ export const Header = () => {
           </button>
 
           {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-1">
-            {!isHomePage && (
+          <nav className="hidden lg:flex items-center gap-1">
+            {isCollectionPage && (
               <button
+                type="button"
                 onClick={() => handleNavigation("/")}
                 aria-label="Go to home"
-                className="glass-nav-link"
+                title="Home"
+                className="glass-nav-link !px-2.5 !py-2"
               >
-                <HomeIcon className="w-4 h-4 mr-1.5" />
-                Home
+                <HomeIcon className="h-5 w-5 text-accent" />
               </button>
             )}
             {!isCollectionPage && (
@@ -169,7 +172,7 @@ export const Header = () => {
           {/* Mobile: Home icon on collection page, hamburger on others */}
           {isCollectionPage ? (
             <button
-              className="md:hidden glass-nav-link !px-2.5 !py-2"
+              className="header-mobile-action glass-nav-link lg:hidden !px-2.5 !py-2"
               onClick={() => handleNavigation("/")}
               aria-label="Back to home"
             >
@@ -177,7 +180,7 @@ export const Header = () => {
             </button>
           ) : (
             <button
-              className="md:hidden glass-nav-link !px-2.5 !py-2"
+              className="header-mobile-action glass-nav-link lg:hidden !px-2.5 !py-2"
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               aria-label="Toggle mobile menu"
               aria-expanded={isMenuOpen}

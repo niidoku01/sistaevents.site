@@ -634,16 +634,14 @@ a:focus-visible {
 
 /* â”€â”€ Logo: responsive, retina-sharp SVG rendering â”€â”€â”€â”€â”€â”€â”€ */
 .logo-icon {
-  height: clamp(48px, 9vw, 68px);
-  width: auto;
+  height: clamp(52px, 7vw, 64px);
+  width: clamp(52px, 7vw, 64px);
   aspect-ratio: 1 / 1;
   object-fit: contain;
+  object-position: center;
   flex-shrink: 0;
-  will-change: transform;
-  transform: translateZ(0);
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.1));
+  image-rendering: auto;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
 }
 
 /* â”€â”€ Glass Popup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
@@ -740,6 +738,12 @@ body.modal-open {
   background: transparent;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   white-space: nowrap;
+}
+
+@media (min-width: 64rem) {
+  .header-mobile-action {
+    display: none;
+  }
 }
 
 .glass-nav-link:hover {

@@ -866,16 +866,6 @@ const Billing: React.FC = () => {
                   placeholder="Bank / mobile money details or a short summary"
                 />
               </Field>
-              {kind === "invoice" && (
-                <Field label="Notes">
-                  <textarea
-                    value={doc.notes}
-                    onChange={(e) => patchActive({ notes: e.target.value })}
-                    rows={3}
-                    className={`${inputCls} w-full h-auto py-2 resize-none`}
-                  />
-                </Field>
-              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Ts & Cs" className="sm:col-span-2">
                   <textarea
@@ -908,6 +898,7 @@ const Billing: React.FC = () => {
             <div className="h-[2px] bg-linear-to-r from-amber-500/70 via-amber-400/50 to-transparent" />
             <PreviewDocument doc={doc} />
           </div>
+
 
           <div className="grid grid-cols-2 gap-2">
             <button

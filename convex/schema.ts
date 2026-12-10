@@ -30,7 +30,8 @@ export default defineSchema({
     createdAt: v.number(),
   })
     .index("by_approved", ["approved"])
-    .index("by_created_at", ["createdAt"]),
+    .index("by_created_at", ["createdAt"])
+    .index("by_email", ["email"]),
   collectionImages: defineTable({
     storageId: v.optional(v.id("_storage")),
     r2Key: v.optional(v.string()),

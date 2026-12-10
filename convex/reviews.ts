@@ -22,27 +22,41 @@ export const submitReview = mutation({
     consent: v.optional(v.boolean()),
   },
   handler: async (ctx, args) => {
-    if (!isValidName(args.name)) {
+    const name = args.name.trim();
+    const email = args.email.trim().toLowerCase();
+    const event = args.event.trim();
+    const content = args.content.trim();
+
+    if (!isValidName(name)) {
       throw new Error(INVALID_NAME);
     }
-    if (!isValidEmail(args.email)) {
+    if (!isValidEmail(email)) {
       throw new Error(INVALID_EMAIL);
     }
-    if (!isValidEventType(args.event)) {
+    if (!isValidEventType(event)) {
       throw new Error(INVALID_EVENT);
     }
-    if (args.content.length < 10 || args.content.length > 1000) {
+    if (content.length < 10 || content.length > 1000) {
       throw new Error("Please write a review between 10 and 1000 characters");
     }
     if (args.rating < 1 || args.rating > 5 || !Number.isInteger(args.rating)) {
       throw new Error("Rating must be an integer between 1 and 5");
     }
 
+    const recentReviews = await ctx.db
+      .query("reviews")
+      .withIndex("by_email", (q) => q.eq("email", email))
+      .order("desc")
+      .take(3);
+    if (recentReviews.filter((review) => review.createdAt > Date.now() - 15 * 60 * 1000).length >= 3) {
+      throw new Error("Too many review submissions for this email. Please try again later.");
+    }
+
     return await ctx.db.insert("reviews", {
-      name: args.name.trim(),
-      email: args.email.trim().toLowerCase(),
-      event: args.event.trim(),
-      content: args.content,
+      name,
+      email,
+      event,
+      content,
       rating: args.rating,
       approved: false,
       createdAt: Date.now(),

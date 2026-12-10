@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { scrollToId } from "@/lib/scrollTo";
 import { images } from "@/lib/imageImports";
 
@@ -108,32 +108,25 @@ export const Header = () => {
   return (
     <header className={`glass-nav fixed top-0 left-0 right-0 z-50 ${isScrolled ? "glass-nav-scrolled" : ""}`}>
       <div className="glass-nav-inner" />
-      <div className="relative container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 sm:h-18 lg:h-20">
-          <button
-            type="button"
-            className="flex items-center gap-2 sm:gap-3 min-w-0 group"
-            onClick={() => handleNavigation("/")}
-            aria-label="Go to homepage"
-          >
+      <div className="relative container mx-auto pl-2 pr-4 sm:pl-4 sm:pr-6 lg:pl-6 lg:pr-8">
+        <div className="header-row flex items-center justify-between">
+          <Link to="/" aria-label="Sista Events & Rentals home" className="header-brand-link group">
             <img
-              src={images.misc.decSistaLogo}
-              srcSet={images.misc.decSistaLogoSrcSet}
-              sizes="(min-width: 1024px) 64px, 52px"
-              alt="Sista Events and Rentals"
-              className="logo-icon transition-transform duration-300 group-hover:scale-105"
+              src={images.misc.decSistaLogoSvg}
+              alt="Sista Events & Rentals home"
+              className="logo-icon"
               loading="eager"
-              decoding="sync"
+              decoding="async"
               fetchPriority="high"
-              width={64}
-              height={64}
+              width={480}
+              height={480}
             />
-            <div className="inline-flex items-center min-w-0 max-w-[calc(100vw-8rem)] sm:max-w-none">
+            <div className="header-brand-name min-w-0 max-w-[calc(100vw-12rem)]">
               <p className="text-sm sm:text-base md:text-lg lg:text-xl font-bold bg-linear-to-r from-[#FFD700] to-accent to-primary bg-clip-text text-transparent truncate whitespace-nowrap drop-shadow-sm">
                 SISTA EVENTS AND RENTALS
               </p>
             </div>
-          </button>
+          </Link>
 
           {/* Desktop nav */}
           <nav className="hidden lg:flex items-center gap-1">

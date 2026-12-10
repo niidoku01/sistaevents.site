@@ -138,7 +138,7 @@ const main = async () => {
     credentials: { accessKeyId, secretAccessKey },
   });
 
-  const rows = (await client.query(api.collectionImages.listImages)) as unknown as CollectionRow[];
+  const rows = (await client.query(api.collectionImages.listImagesAdmin, { secret: adminSecret })) as unknown as CollectionRow[];
   const alreadyMigrated = rows.filter((row) => row.r2Key);
   const pending = rows.filter((row) => !row.r2Key);
   const withoutSource = pending.filter((row) => !row.storageId);
@@ -181,6 +181,7 @@ const main = async () => {
         }
         const storageUrl = await client.query(api.collectionImages.getStorageUrl, {
           storageId: row.storageId as import("../convex/_generated/dataModel.js").Id<"_storage">,
+          secret: adminSecret,
         });
         if (!storageUrl) {
           throw new Error("Convex returned no storage URL for this row (file may be missing)");

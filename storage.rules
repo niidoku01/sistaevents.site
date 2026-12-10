@@ -1,43 +1,46 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    
-    // Gallery images - public read, admin write
-    match /gallery/{allPaths=**} {
-      allow read: if true;
-      allow write: if request.auth != null && 
-                      request.auth.token.admin == true;
-    }
-    
-    // User uploads - authenticated users
-    match /uploads/{userId}/{allPaths=**} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && 
-                      request.auth.uid == userId;
-    }
-    
-    // Booking attachments
-    match /bookings/{bookingId}/{allPaths=**} {
-      allow read: if request.auth != null && 
-                     request.auth.token.admin == true;
-      allow write: if request.auth != null &&
-                     request.auth.token.admin == true &&
-                     request.resource != null &&
-                     request.resource.size < 2 * 1024 * 1024 &&
-                     request.resource.contentType.matches('image/.*');
+    function isAdmin() {
+      return request.auth != null && request.auth.token.admin == true;
     }
 
-    // Popup ad images
+    function isSupportedImage() {
+      return request.resource != null &&
+        request.resource.contentType in ["image/jpeg", "image/png", "image/gif", "image/webp"];
+    }
+
+    function isWithinSizeLimit(maxBytes) {
+      return request.resource != null && request.resource.size <= maxBytes;
+    }
+
+    match /gallery/{allPaths=**} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isSupportedImage() && isWithinSizeLimit(10 * 1024 * 1024);
+      allow delete: if isAdmin();
+    }
+
+    match /uploads/{userId}/{allPaths=**} {
+      allow read: if isAdmin() || (request.auth != null && request.auth.uid == userId);
+      allow create, update: if request.auth != null && request.auth.uid == userId &&
+        isSupportedImage() && isWithinSizeLimit(10 * 1024 * 1024);
+      allow delete: if isAdmin() || (request.auth != null && request.auth.uid == userId);
+    }
+
+    match /bookings/{bookingId}/{allPaths=**} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isSupportedImage() &&
+        isWithinSizeLimit(2 * 1024 * 1024);
+      allow delete: if isAdmin();
+    }
+
     match /popup-ads/{allPaths=**} {
       allow read: if true;
-      allow write: if request.auth != null &&
-                     request.auth.token.admin == true &&
-                     request.resource != null &&
-                     request.resource.size < 2 * 1024 * 1024 &&
-                     request.resource.contentType.matches('image/.*');
+      allow create, update: if isAdmin() && isSupportedImage() &&
+        isWithinSizeLimit(2 * 1024 * 1024);
+      allow delete: if isAdmin();
     }
-    
-    // Default deny
+
     match /{allPaths=**} {
       allow read, write: if false;
     }

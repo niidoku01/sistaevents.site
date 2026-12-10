@@ -258,14 +258,14 @@ const verifyAdmin = async (req, res, next) => {
   }
 
   try {
-    const decoded = await getAuth().verifyIdToken(token);
+    const decoded = await getAuth().verifyIdToken(token, true);
 
     const adminEmails = (process.env.FIREBASE_ADMIN_EMAILS || "")
       .split(",")
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean);
 
-    if (adminEmails.length === 0 || !decoded.email || !adminEmails.includes(decoded.email.toLowerCase())) {
+    if (adminEmails.length === 0 || !decoded.email || !decoded.email_verified || !adminEmails.includes(decoded.email.toLowerCase())) {
       return res.status(403).json({ error: "Forbidden — not an admin user" });
     }
 
@@ -769,7 +769,7 @@ app.delete("/api/collections/r2/:key(.*)", adminLimiter, verifyAdmin, async (req
  * POST /api/uploads/collections
  * Upload collection images (admin)
  */
-app.post("/api/uploads/collections", verifyAdmin, upload.array("images", 10), (req, res) => {
+app.post("/api/uploads/collections", adminLimiter, verifyAdmin, upload.array("images", 10), (req, res) => {
   try {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ error: "No images provided" });
@@ -812,7 +812,7 @@ app.post("/api/uploads/collections", verifyAdmin, upload.array("images", 10), (r
  * POST /api/uploads/popup-ads
  * Upload popup ad image (admin)
  */
-app.post("/api/uploads/popup-ads", verifyAdmin, popupAdUpload.single("image"), (req, res) => {
+app.post("/api/uploads/popup-ads", adminLimiter, verifyAdmin, popupAdUpload.single("image"), (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ error: "No image provided" });
@@ -873,7 +873,7 @@ app.get("/api/collections", (req, res) => {
  * PUT /api/collections/:filename
  * Update collection image metadata (admin only)
  */
-app.put("/api/collections/:filename", verifyAdmin, (req, res) => {
+app.put("/api/collections/:filename", adminLimiter, verifyAdmin, (req, res) => {
   try {
     const safeFilename = path.basename(req.params.filename);
     if (safeFilename !== req.params.filename) {
@@ -1006,7 +1006,7 @@ app.post("/api/bookings/:id/resend", adminLimiter, verifyAdmin, (req, res) => {
  * DELETE /api/bookings/:id
  * Delete a booking by id (admin only)
  */
-app.delete("/api/bookings/:id", verifyAdmin, async (req, res) => {
+app.delete("/api/bookings/:id", adminLimiter, verifyAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
     if (isNaN(id) || id <= 0) {
@@ -1042,7 +1042,7 @@ app.delete("/api/bookings/:id", verifyAdmin, async (req, res) => {
  * DELETE /api/collections/:filename
  * Delete a collection image (admin only)
  */
-app.delete("/api/collections/:filename", verifyAdmin, (req, res) => {
+app.delete("/api/collections/:filename", adminLimiter, verifyAdmin, (req, res) => {
   try {
     const safeFilename = path.basename(req.params.filename);
     if (safeFilename !== req.params.filename) {

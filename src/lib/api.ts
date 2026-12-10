@@ -473,7 +473,8 @@ export const collectionAPI = {
     if (!imagesInFlight) {
       imagesInFlight = (async () => {
         try {
-          const images = await convexClient.query(api.collectionImages.listImages);
+          const secret = await getConvexAdminSecret();
+          const images = await convexClient.query(api.collectionImages.listImagesAdmin, { secret });
           imagesCache = { data: images as CollectionImageResult[], fetchedAt: Date.now() };
           return images as CollectionImageResult[];
         } finally {

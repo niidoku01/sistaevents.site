@@ -15,14 +15,14 @@ const verifyAdmin = async (req, res, next) => {
   const token = authHeader.split("Bearer ")[1];
 
   try {
-    const decoded = await getAuth().verifyIdToken(token);
+    const decoded = await getAuth().verifyIdToken(token, true);
 
     const adminEmails = (process.env.FIREBASE_ADMIN_EMAILS || "")
       .split(",")
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean);
 
-    if (adminEmails.length === 0 || !decoded.email || !adminEmails.includes(decoded.email.toLowerCase())) {
+    if (adminEmails.length === 0 || !decoded.email || !decoded.email_verified || !adminEmails.includes(decoded.email.toLowerCase())) {
       return res.status(403).json({ error: "Forbidden — not an admin user" });
     }
 
@@ -126,7 +126,7 @@ router.get("/pending", adminLimiter, verifyAdmin, (req, res) => {
   }
 });
 
-router.put("/:id/approve", verifyAdmin, (req, res) => {
+router.put("/:id/approve", adminLimiter, verifyAdmin, (req, res) => {
   try {
     const { id } = req.params;
     const result = db.prepare(
@@ -148,7 +148,7 @@ router.put("/:id/approve", verifyAdmin, (req, res) => {
   }
 });
 
-router.delete("/:id", verifyAdmin, (req, res) => {
+router.delete("/:id", adminLimiter, verifyAdmin, (req, res) => {
   try {
     const { id } = req.params;
     const result = db.prepare(`DELETE FROM reviews WHERE id = ?`).run(id);

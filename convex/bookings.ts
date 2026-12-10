@@ -1,5 +1,5 @@
-import { action, mutation, query } from "./_generated/server";
-import { api } from "./_generated/api";
+import { internalAction, mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import { adminSecretArg, validateAdminSecret } from "./admin";
 import {
@@ -20,7 +20,7 @@ function getAdminBookingsUrl(): string {
   return ADMIN_BOOKINGS_URL_FALLBACK;
 }
 
-export const sendBookingAlert = action({
+export const sendBookingAlert = internalAction({
   args: {
     name: v.string(),
     email: v.string(),
@@ -96,6 +96,7 @@ export const createBooking = mutation({
     const name = args.name.trim();
     const email = args.email.trim().toLowerCase();
     const phone = args.phone.trim();
+    const message = args.message.trim();
 
     if (!isValidName(name)) {
       throw new Error(INVALID_NAME);
@@ -106,16 +107,33 @@ export const createBooking = mutation({
     if (!isValidPhone(phone)) {
       throw new Error(INVALID_PHONE);
     }
-    if (isNaN(Date.parse(args.eventDate))) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(args.eventDate)) {
       throw new Error(INVALID_DATE);
     }
-    if (args.message.length > 1000) {
+    const parsedDate = new Date(`${args.eventDate}T00:00:00.000Z`);
+    if (Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== args.eventDate) {
+      throw new Error(INVALID_DATE);
+    }
+    if (message.length > 1000) {
       throw new Error("Please shorten your message (max 1000 characters).");
     }
 
-    const eventTs = Date.parse(args.eventDate);
+    const eventTs = parsedDate.getTime();
     if (eventTs < Date.now() - 86400000) {
       throw new Error("Cannot book a date in the past");
+    }
+
+    const recentEmailBookings = await ctx.db
+      .query("bookings")
+      .withIndex("by_email", (q) => q.eq("email", email))
+      .order("desc")
+      .take(5);
+    const recentBookings = recentEmailBookings.filter((booking) => booking.createdAt > Date.now() - 15 * 60 * 1000);
+    if (recentBookings.length >= 5) {
+      throw new Error("Too many booking requests for this email. Please try again later.");
+    }
+    if (recentBookings.some((booking) => booking.eventDate === args.eventDate && booking.createdAt > Date.now() - 300000)) {
+      throw new Error("A booking for this email and date was just submitted. Please wait a moment before trying again.");
     }
 
     const blockedDate = await ctx.db
@@ -127,36 +145,21 @@ export const createBooking = mutation({
       throw new Error("Date is blocked by admin and currently unavailable.");
     }
 
-    const recentDupe = await ctx.db
-      .query("bookings")
-      .filter((q) =>
-        q.and(
-          q.eq(q.field("email"), args.email),
-          q.eq(q.field("eventDate"), args.eventDate),
-          q.gt(q.field("createdAt"), Date.now() - 300000)
-        )
-      )
-      .first();
-
-    if (recentDupe) {
-      throw new Error("A booking for this email and date was just submitted. Please wait a moment before trying again.");
-    }
-
     const bookingId = await ctx.db.insert("bookings", {
       name,
       email,
       phone,
       eventDate: args.eventDate,
-      message: args.message,
+      message,
       createdAt: Date.now(),
     });
 
-    ctx.scheduler.runAfter(0, api.bookings.sendBookingAlert, {
+    ctx.scheduler.runAfter(0, internal.bookings.sendBookingAlert, {
       name,
       email,
       phone,
       eventDate: args.eventDate,
-      message: args.message,
+      message,
     });
 
     return bookingId;

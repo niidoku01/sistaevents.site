@@ -60,14 +60,43 @@ export const saveImage = mutation({
 });
 
 export const getStorageUrl = query({
-  args: { storageId: v.id("_storage") },
+  args: {
+    storageId: v.id("_storage"),
+    ...adminSecretArg,
+  },
   handler: async (ctx, args) => {
+    validateAdminSecret(args.secret);
     return await ctx.storage.getUrl(args.storageId);
   },
 });
 
 export const listImages = query({
   handler: async (ctx) => {
+    const images = await ctx.db
+      .query("collectionImages")
+      .withIndex("by_uploaded_at")
+      .collect();
+    return Promise.all(
+      images.map(async (img) => ({
+        _id: img._id,
+        srcset: img.srcset ?? null,
+        width: img.width ?? null,
+        height: img.height ?? null,
+        originalName: "Event image",
+        category: img.category,
+        uploadedAt: img.uploadedAt,
+        url: img.url ?? (img.storageId ? await ctx.storage.getUrl(img.storageId) : null),
+      }))
+    );
+  },
+});
+
+export const listImagesAdmin = query({
+  args: {
+    ...adminSecretArg,
+  },
+  handler: async (ctx, args) => {
+    validateAdminSecret(args.secret);
     const images = await ctx.db
       .query("collectionImages")
       .withIndex("by_uploaded_at")

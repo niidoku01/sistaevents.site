@@ -38,6 +38,7 @@ const readEnvValue = (key: string): string | undefined => {
 
 const main = async () => {
   const convexUrl = readEnvValue("VITE_CONVEX_URL");
+  const adminSecret = readEnvValue("CONVEX_ADMIN_SECRET");
   const accountId = readEnvValue("R2_ACCOUNT_ID");
   const accessKeyId = readEnvValue("R2_ACCESS_KEY_ID");
   const secretAccessKey = readEnvValue("R2_SECRET_ACCESS_KEY");
@@ -46,6 +47,10 @@ const main = async () => {
 
   if (!convexUrl) {
     console.error("Missing VITE_CONVEX_URL (add it to .env.local).");
+    process.exit(1);
+  }
+  if (!adminSecret) {
+    console.error("Missing CONVEX_ADMIN_SECRET (add it to server/.env).");
     process.exit(1);
   }
   if (!accountId || !accessKeyId || !secretAccessKey || !bucket || !publicUrl) {
@@ -60,7 +65,7 @@ const main = async () => {
     credentials: { accessKeyId, secretAccessKey },
   });
 
-  const rows = (await client.query(api.collectionImages.listImages)) as unknown as CollectionRow[];
+  const rows = (await client.query(api.collectionImages.listImagesAdmin, { secret: adminSecret })) as unknown as CollectionRow[];
   console.log(`Convex deployment: ${convexUrl}`);
   console.log(`Total Collection rows: ${rows.length}\n`);
 
@@ -121,6 +126,7 @@ const main = async () => {
       try {
         const storageUrl = await client.query(api.collectionImages.getStorageUrl, {
           storageId: row.storageId as import("../convex/_generated/dataModel.js").Id<"_storage">,
+          secret: adminSecret,
         });
         if (storageUrl) {
           const res = await fetch(storageUrl, { headers: { Range: "bytes=0-0" } });

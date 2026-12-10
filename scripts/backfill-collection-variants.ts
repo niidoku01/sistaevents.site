@@ -68,7 +68,7 @@ async function main() {
     credentials: { accessKeyId: R2_ACCESS_KEY_ID, secretAccessKey: R2_SECRET_ACCESS_KEY },
   });
 
-  const images = await convex.query(api.collectionImages.listImages);
+  const images = await convex.query(api.collectionImages.listImagesAdmin, { secret: ADMIN_SECRET });
   const candidates = images.filter((img: { srcset?: string | null; r2Key?: string | null }) => !img.srcset && img.r2Key);
   console.log(`Images without variants: ${candidates.length} / ${images.length}`);
 

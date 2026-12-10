@@ -632,16 +632,71 @@ a:focus-visible {
   }
 }
 
-/* â”€â”€ Logo: responsive, retina-sharp SVG rendering â”€â”€â”€â”€â”€â”€â”€ */
+/* Responsive header logo */
+.header-row {
+  height: 72px;
+}
+
 .logo-icon {
-  height: clamp(52px, 7vw, 64px);
-  width: clamp(52px, 7vw, 64px);
+  display: block;
+  height: 40px;
+  width: auto;
+  max-width: 180px;
   aspect-ratio: 1 / 1;
   object-fit: contain;
   object-position: center;
-  flex-shrink: 0;
-  image-rendering: auto;
-  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.18));
+  flex: 0 0 auto;
+}
+
+.header-brand-link {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px 12px 0;
+  border-radius: 0.75rem;
+}
+
+.header-brand-link:focus-visible {
+  outline: 3px solid #1e293b;
+  outline-offset: 2px;
+}
+
+.header-brand-name {
+  display: inline-flex;
+  min-width: 0;
+}
+
+@media (min-width: 48rem) {
+  .header-row {
+    height: 80px;
+  }
+
+  .logo-icon {
+    height: 56px;
+  }
+
+  .header-brand-link {
+    gap: 10px;
+    padding-right: 12px;
+  }
+}
+
+@media (min-width: 64rem) {
+  .header-row {
+    height: 88px;
+  }
+
+  .logo-icon {
+    height: 64px;
+  }
+}
+
+@media (max-width: 26.25rem) {
+  .header-brand-name {
+    display: none;
+  }
 }
 
 /* â”€â”€ Glass Popup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */

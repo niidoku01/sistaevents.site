@@ -646,6 +646,18 @@ a:focus-visible {
   object-fit: contain;
   object-position: center;
   flex: 0 0 auto;
+  image-rendering: auto;
+}
+
+.header-logo {
+  height: 48px;
+  filter: drop-shadow(0 2px 6px rgba(255, 215, 0, 0.3));
+  transition: transform 200ms ease, filter 200ms ease;
+}
+
+.header-brand-link:hover .header-logo {
+  transform: scale(1.05);
+  filter: drop-shadow(0 3px 9px rgba(255, 215, 0, 0.4));
 }
 
 .header-brand-link {
@@ -677,6 +689,10 @@ a:focus-visible {
     height: 56px;
   }
 
+  .header-logo {
+    height: 60px;
+  }
+
   .header-brand-link {
     gap: 10px;
     padding-right: 12px;
@@ -691,17 +707,43 @@ a:focus-visible {
   .logo-icon {
     height: 64px;
   }
-}
 
-@media (max-width: 26.25rem) {
-  .header-brand-name {
-    display: none;
+  .header-logo {
+    height: 68px;
   }
 }
 
-/* â”€â”€ Glass Popup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* ── Glass Popup & Ad View ─────────────────────────────── */
 body.modal-open {
   overflow: hidden;
+}
+
+.glass-ad-backdrop {
+  background:
+    radial-gradient(circle at 18% 20%, rgba(255, 215, 0, 0.22), transparent 46%),
+    radial-gradient(circle at 82% 78%, rgba(245, 158, 11, 0.22), transparent 48%),
+    linear-gradient(135deg, rgba(15, 23, 42, 0.78) 0%, rgba(30, 41, 59, 0.72) 55%, rgba(69, 26, 3, 0.68) 100%);
+}
+
+.glass-ad-card {
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+}
+
+.glass-ad-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.34);
+}
+
+@supports not ((backdrop-filter: blur(16px)) or (-webkit-backdrop-filter: blur(16px))) {
+  .glass-ad-card {
+    background: rgba(15, 23, 42, 0.88);
+  }
 }
 
 .glass-popup {

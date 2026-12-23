@@ -114,15 +114,15 @@ export const Header = () => {
             <img
               src={images.misc.decSistaLogoSvg}
               alt="Sista Events & Rentals home"
-              className="logo-icon"
+              className="logo-icon header-logo"
               loading="eager"
               decoding="async"
               fetchPriority="high"
               width={480}
               height={480}
             />
-            <div className="header-brand-name min-w-0 max-w-[calc(100vw-12rem)]">
-              <p className="text-sm sm:text-base md:text-lg lg:text-xl font-bold bg-linear-to-r from-[#FFD700] to-accent to-primary bg-clip-text text-transparent truncate whitespace-nowrap drop-shadow-sm">
+            <div className="header-brand-name min-w-0 max-w-[calc(100vw-8rem)]">
+              <p className="text-xs sm:text-base md:text-lg lg:text-xl font-bold bg-linear-to-r from-[#FFD700] to-accent to-primary bg-clip-text text-transparent truncate whitespace-nowrap drop-shadow-sm">
                 SISTA EVENTS AND RENTALS
               </p>
             </div>

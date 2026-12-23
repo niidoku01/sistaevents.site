@@ -21,7 +21,10 @@ import { getConvexAdminSecret } from "@/lib/api";
 
 const Bookings: React.FC = () => {
   const { toast } = useToast();
-  const { secret: adminSecret, status: adminSecretStatus } = useConvexAdminSecret();
+  const adminSecretState = useConvexAdminSecret();
+  const { secret: adminSecret, status: adminSecretStatus } = adminSecretState;
+  const adminSecretError = adminSecretState.status === "error" ? adminSecretState.error : null;
+  const adminApiStatus = adminSecretError?.message.match(/\((\d{3})\)/)?.[1];
   const convexBookings = useQuery(
     api.bookings.getAllBookings,
     adminSecret ? { secret: adminSecret } : "skip"
@@ -142,8 +145,18 @@ const Bookings: React.FC = () => {
             <span className="flex items-center gap-2">
               <Info className="w-4 h-4 shrink-0" />
               <span>
-                Could not connect to the admin API server.
-                <code className="px-1.5 py-0.5 rounded bg-amber-100/80 font-mono text-xs">npm run dev</code> starts both the website and the API server — restart it if this keeps showing.
+                {adminApiStatus
+                  ? adminSecretError?.message
+                  : "Could not connect to the admin API server. Check that the backend is running and reachable."}
+                {adminApiStatus !== "401" &&
+                  adminApiStatus !== "403" &&
+                  import.meta.env.DEV && (
+                    <>
+                      {" "}
+                      <code className="px-1.5 py-0.5 rounded bg-amber-100/80 font-mono text-xs">npm run dev</code>
+                      {" "}starts both the website and the API server.
+                    </>
+                  )}
               </span>
             </span>
           </CardContent>

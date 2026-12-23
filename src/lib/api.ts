@@ -81,7 +81,15 @@ export const getConvexAdminSecret = async (): Promise<string> => {
       if (!response.ok) {
         const body = await response.text().catch(() => "");
         console.error(`Convex admin token fetch failed (${response.status}):`, body);
-        lastError = new Error(`Failed to obtain admin token for Convex (${response.status})`);
+        const statusMessage = response.status === 403
+          ? "Admin access denied. Verify your Firebase email and confirm the signed-in account is in the backend admin allowlist."
+          : response.status === 401
+            ? "Admin session rejected. Sign out and sign in again."
+            : "";
+        lastError = new Error(
+          `Failed to obtain admin token for Convex (${response.status})${statusMessage ? `. ${statusMessage}` : ""}`
+        );
+        if (response.status === 401 || response.status === 403) break;
         continue;
       }
       const data = await response.json();

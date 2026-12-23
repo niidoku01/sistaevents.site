@@ -568,49 +568,54 @@ const ManagePopupAds = () => {
 
           </CardHeader>
           <CardContent className="space-y-4">
-            <div
-              className={`overflow-hidden rounded-xl border bg-white shadow-xs ${
-                form.celebratory ? "border-amber-300 ring-2 ring-amber-200/60" : "border-slate-200/60"
-              }`}
-            >
-              <div className="relative aspect-[16/10] bg-slate-100">
-                {form.imageUrl ? (
-                  <>
-                    <img
-                      src={form.imageUrl}
-                      alt="Ad preview"
-                      className="absolute inset-0 h-full w-full object-cover"
-                      loading="eager"
-                      decoding="async"
-                      width={800}
-                      height={500}
-                    />
-                    <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent" />
-                  </>
-                ) : (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-400">
-                    <ImagePlus className="h-7 w-7" />
-                    <span className="text-xs font-medium">Image preview</span>
-                  </div>
-                )}
-                {form.celebratory && (
-                  <ConfettiBurst count={30} distance="380px" className="absolute inset-0 z-10" />
-                )}
-              </div>
-              <div className="flex items-center justify-between gap-3 bg-linear-to-br from-amber-50 to-white px-4 py-3">
-                <span className="inline-flex min-w-0 items-center truncate rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white">
-                  {form.ctaText || "Book Now"}
+            <div className="glass-ad-backdrop rounded-2xl p-3 sm:p-4">
+              <div
+                className={`glass-ad-card relative overflow-hidden ${
+                  form.celebratory ? "ring-2 ring-amber-300/70" : ""
+                }`}
+              >
+                <span className="absolute left-2.5 top-2.5 z-20 rounded-full border border-white/25 bg-slate-950/75 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                  Ad
                 </span>
-                <Badge
-                  variant={form.active ? "default" : "secondary"}
-                  className={
-                    form.active
-                      ? "shrink-0 border-green-200 bg-green-500/15 text-green-700"
-                      : "shrink-0 bg-slate-200 text-slate-700"
-                  }
-                >
-                  {form.active ? "Live" : "Inactive"}
-                </Badge>
+                <div className="relative aspect-[2/1] bg-slate-950/35">
+                  {form.imageUrl ? (
+                    <>
+                      <img
+                        src={form.imageUrl}
+                        alt="Ad preview"
+                        className="absolute inset-0 h-full w-full object-contain"
+                        loading="eager"
+                        decoding="async"
+                        width={1200}
+                        height={600}
+                      />
+                      <div className="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent" />
+                    </>
+                  ) : (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-300">
+                      <ImagePlus className="h-7 w-7" />
+                      <span className="text-xs font-medium">Image preview</span>
+                    </div>
+                  )}
+                  {form.celebratory && (
+                    <ConfettiBurst count={30} distance="380px" className="absolute inset-0 z-10" />
+                  )}
+                </div>
+                <div className="flex items-center justify-between gap-3 border-t border-white/20 bg-slate-950/70 px-4 py-3 backdrop-blur-xl">
+                  <span className="inline-flex min-w-0 items-center truncate rounded-full bg-linear-to-r from-[#FFD700] via-amber-400 to-amber-500 px-4 py-1.5 text-xs font-bold text-slate-950 shadow-xs">
+                    {form.ctaText || "Book Now"}
+                  </span>
+                  <Badge
+                    variant={form.active ? "default" : "secondary"}
+                    className={
+                      form.active
+                        ? "shrink-0 border-emerald-400/40 bg-emerald-500/20 text-emerald-200"
+                        : "shrink-0 border-white/20 bg-white/15 text-white"
+                    }
+                  >
+                    {form.active ? "Live" : "Inactive"}
+                  </Badge>
+                </div>
               </div>
             </div>
 
@@ -657,14 +662,14 @@ const ManagePopupAds = () => {
                       <img
                         src={ad.imageUrl}
                         alt=""
-                        className="h-16 w-24 shrink-0 rounded-lg border border-slate-200/60 object-cover shadow-xs"
+                        className="h-12 w-24 shrink-0 rounded-lg border border-slate-200/60 object-cover shadow-xs"
                         loading="lazy"
                         decoding="async"
                         width={96}
                         height={64}
                       />
                     ) : (
-                      <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-slate-300">
+                      <div className="flex h-12 w-24 shrink-0 items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50 text-slate-300">
                         <ImagePlus className="h-5 w-5" />
                       </div>
                     )}
@@ -732,7 +737,7 @@ const ManagePopupAds = () => {
 
       {celebrationPreview && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-sm"
+          className="glass-ad-backdrop fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto p-4 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-label="Celebration ad preview"
@@ -740,53 +745,58 @@ const ManagePopupAds = () => {
         >
           <ConfettiBurst className="absolute inset-0" count={80} distance="110vh" />
 
-          <div
-            className="relative my-auto w-full max-w-[min(100vw-2rem,420px)] overflow-hidden rounded-2xl border-2 border-amber-300 bg-white shadow-2xl animate-bounce-in"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setCelebrationPreview(null)}
-              aria-label="Close celebration preview"
-              className="absolute right-3 top-3 z-20 rounded-full bg-slate-900/70 p-1.5 text-white transition-colors hover:bg-slate-900"
+          <div className="relative my-auto w-full max-w-[1200px] animate-bounce-in">
+            <div
+              className="glass-ad-card relative w-full overflow-hidden ring-2 ring-amber-300/60"
+              onClick={(event) => event.stopPropagation()}
             >
-              <X className="h-4 w-4" />
-            </button>
+              <span className="absolute left-3 top-3 z-20 rounded-full border border-white/25 bg-slate-950/75 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                Ad
+              </span>
+              <button
+                type="button"
+                onClick={() => setCelebrationPreview(null)}
+                aria-label="Close celebration preview"
+                className="absolute right-3 top-3 z-20 rounded-full border border-white/25 bg-slate-950/75 p-1.5 text-white transition-colors hover:bg-slate-950"
+              >
+                <X className="h-4 w-4" />
+              </button>
 
-            <div className="relative aspect-[16/10] bg-slate-100">
-              <img
-                src={celebrationPreview.imageUrl}
-                alt="Celebration ad preview"
-                className="absolute inset-0 h-full w-full object-cover"
-                loading="eager"
-                decoding="async"
-                width={800}
-                height={500}
-              />
-              <div className="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent" />
-            </div>
+              <div className="relative aspect-[2/1] bg-slate-950/35">
+                <img
+                  src={celebrationPreview.imageUrl}
+                  alt="Celebration ad preview"
+                  className="absolute inset-0 h-full w-full object-contain"
+                  loading="eager"
+                  decoding="async"
+                  width={1200}
+                  height={600}
+                />
+                <div className="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent" />
+              </div>
 
-            <div className="bg-linear-to-br from-amber-50 to-white px-5 py-4">
-              <p className="text-lg font-bold text-slate-900">
-                Your celebration ad is {celebrationPreview.active ? "live!" : "saved!"}
-              </p>
-              <p className="mt-1 text-xs text-slate-600">
-                {celebrationPreview.active
-                  ? "It's now active on the homepage with a confetti pop."
-                  : "Activate it from the list below to show it on the homepage."}
-              </p>
-              <div className="mt-3 flex items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white">
-                  {celebrationPreview.ctaText}
-                </span>
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => setCelebrationPreview(null)}
-                  className="rounded-lg bg-amber-500 font-semibold text-white hover:bg-amber-600"
-                >
-                  Close
-                </Button>
+              <div className="border-t border-white/20 bg-slate-950/70 px-5 py-4 backdrop-blur-xl">
+                <p className="text-lg font-bold text-white">
+                  Your celebration ad is {celebrationPreview.active ? "live!" : "saved!"}
+                </p>
+                <p className="mt-1 text-xs text-slate-200">
+                  {celebrationPreview.active
+                    ? "It's now active on the homepage with a confetti pop."
+                    : "Activate it from the list below to show it on the homepage."}
+                </p>
+                <div className="mt-3 flex items-center justify-between gap-3">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-[#FFD700] via-amber-400 to-amber-500 px-4 py-2 text-xs font-bold text-slate-950">
+                    {celebrationPreview.ctaText}
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => setCelebrationPreview(null)}
+                    className="rounded-lg bg-white/15 font-semibold text-white hover:bg-white/25"
+                  >
+                    Close
+                  </Button>
+                </div>
               </div>
             </div>
           </div>

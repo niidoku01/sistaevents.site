@@ -1,11 +1,13 @@
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useState } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
+import { sendEmailVerification } from "firebase/auth";
 import { useAuth } from "@/lib/AuthContext";
 import AdminNav from "./admin/AdminNav";
 import Login from "./admin/Login";
 import NoIndexMeta from "./admin/NoIndexMeta";
 import { images } from "@/lib/imageImports";
 import { LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const Bookings = lazy(() => import("./admin/Bookings"));
 const ManageReviews = lazy(() => import("./admin/ManageReviews"));
@@ -19,6 +21,8 @@ const Billing = lazy(() => import("./admin/Billing"));
 const Admin: React.FC = () => {
   const { user, loading, signOut } = useAuth();
   const location = useLocation();
+  const [verificationStatus, setVerificationStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [verificationError, setVerificationError] = useState("");
   const isPlannerRoute = location.pathname.includes("/planner");
   const email = user?.email ?? "admin@gmail.com";
   const compactEmail = email.includes("@") ? email.split("@")[0] : email;
@@ -30,6 +34,18 @@ const Admin: React.FC = () => {
   if (!user) {
     return <Login />;
   }
+
+  const handleSendVerificationEmail = async () => {
+    setVerificationStatus("sending");
+    setVerificationError("");
+    try {
+      await sendEmailVerification(user);
+      setVerificationStatus("sent");
+    } catch (error) {
+      setVerificationStatus("error");
+      setVerificationError(error instanceof Error ? error.message : "Please try again.");
+    }
+  };
 
   return (
     <div className="h-dvh overflow-hidden bg-linear-to-br from-slate-100 via-white to-slate-100 p-2 sm:p-4 md:p-6">
@@ -85,6 +101,42 @@ const Admin: React.FC = () => {
             <div className="flex-shrink-0 px-3 pt-3 sm:px-6 sm:pt-6 md:px-8 md:pt-8">
               <AdminNav />
             </div>
+            {!user.emailVerified && (
+              <div
+                role="alert"
+                className="mx-3 mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-950 sm:mx-6 md:mx-8"
+              >
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="text-sm">
+                    <p className="font-semibold">Verify your email to use admin tools</p>
+                    <p className="mt-1">
+                      Send a verification link, then sign out and sign in again after verifying.
+                    </p>
+                    {verificationStatus === "sent" && (
+                      <p className="mt-1" role="status">Verification email sent.</p>
+                    )}
+                    {verificationStatus === "error" && (
+                      <p className="mt-1 text-red-700" role="status">
+                        Could not send the verification email: {verificationError}
+                      </p>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={verificationStatus === "sending" || !user.email}
+                    onClick={handleSendVerificationEmail}
+                    className="shrink-0"
+                  >
+                    {verificationStatus === "sending"
+                      ? "Sending..."
+                      : verificationStatus === "sent"
+                        ? "Resend verification email"
+                        : "Send verification email"}
+                  </Button>
+                </div>
+              </div>
+            )}
             <div className={`flex-1 min-h-0 p-3 sm:p-6 md:p-8 pt-0 sm:pt-0 md:pt-0 ${isPlannerRoute ? "overflow-hidden flex flex-col" : "overflow-y-auto"}`}>
               <Suspense fallback={<div className="py-8 text-center text-slate-500">Loading...</div>}>
                 <Routes>

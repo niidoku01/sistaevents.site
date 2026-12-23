@@ -181,8 +181,8 @@ const PopupAdWithConvex = () => {
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-start justify-center ${celebratory ? "overflow-visible" : "overflow-hidden"} p-3 backdrop-blur-[2px] sm:items-center sm:p-6 transition-all duration-300 ease-out ${
-        animateIn ? "bg-slate-950/45" : "bg-transparent"
+      className={`glass-ad-backdrop fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 opacity-0 backdrop-blur-md transition-all duration-300 ease-out sm:p-6 ${
+        animateIn ? "opacity-100" : ""
       }`}
       role="dialog"
       aria-modal="true"
@@ -196,59 +196,72 @@ const PopupAdWithConvex = () => {
       )}
 
       <div
-        ref={dialogRef}
-        className={`relative z-10 w-full max-w-[min(100vw-1.5rem,420px)] overflow-hidden rounded-2xl border bg-white shadow-2xl mt-16 sm:mt-0 will-change-transform ${
-          celebratory
-            ? "border-amber-300 ring-2 ring-amber-300/60 shadow-[0_0_60px_rgba(251,191,36,0.45)]"
-            : "border-amber-200"
-        } ${animateIn ? "animate-bounce-in" : "scale-90 opacity-0 translate-y-6"}`}
-        onClick={(event) => event.stopPropagation()}
+        className={`relative z-10 max-h-[calc(100dvh-1.5rem)] w-full max-w-[1200px] will-change-transform ${
+          animateIn ? "animate-bounce-in" : "scale-90 opacity-0 translate-y-6"
+        }`}
       >
-        <button
-          ref={closeButtonRef}
-          onClick={handleClose}
-          aria-label="Close popup ad"
-          className="absolute right-3 top-3 z-20 rounded-full bg-slate-900/70 p-1.5 text-white transition-colors hover:bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+        <div
+          ref={dialogRef}
+          className={`glass-ad-card relative max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto overscroll-contain ${
+            celebratory
+              ? "shadow-[0_0_80px_rgba(251,191,36,0.45)]"
+              : ""
+          }`}
+          onClick={(event) => event.stopPropagation()}
         >
-          <X className="h-4 w-4" />
-        </button>
-
-        <div className="relative aspect-[16/10] w-full bg-slate-100">
-          <img
-            src={ad.imageUrl}
-            alt={title || "Promotion"}
-            className="absolute inset-0 h-full w-full object-cover"
-            loading="eager"
-            decoding="sync"
-            fetchpriority="high"
-            sizes="(max-width: 640px) 100vw, 420px"
-            width={420}
-            height={263}
-          />
-        </div>
-
-        <div className="bg-linear-to-br from-amber-50 to-white px-4 py-4 sm:px-5">
-          {(title || message) && (
-            <div className="mb-3 text-center">
-              {title && (
-                <h2 id="popup-ad-title" className="text-base font-bold leading-snug text-slate-900 sm:text-lg">
-                  {title}
-                </h2>
-              )}
-              {message && (
-                <p id="popup-ad-message" className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
-                  {message}
-                </p>
-              )}
-            </div>
-          )}
+          <span
+            aria-label="Advertisement"
+            className="absolute left-3 top-3 z-20 rounded-full border border-white/25 bg-slate-950/75 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white shadow-sm backdrop-blur-md"
+          >
+            Ad
+          </span>
 
           <button
-            onClick={handleCtaClick}
-            className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-4 py-2 text-xs font-semibold text-white transition-all duration-200 hover:bg-slate-800 active:scale-95 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+            ref={closeButtonRef}
+            onClick={handleClose}
+            aria-label="Close popup ad"
+            className="absolute right-3 top-3 z-20 rounded-full border border-white/25 bg-slate-950/70 p-2 text-white shadow-lg backdrop-blur-xl transition-colors hover:bg-slate-950/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
           >
-            {ctaText}
+            <X className="h-4 w-4" />
           </button>
+
+          <div className="relative aspect-[2/1] max-h-[55dvh] w-full bg-slate-950/35">
+            <img
+              src={ad.imageUrl}
+              alt={title || "Promotion"}
+              className="absolute inset-0 h-full w-full object-contain"
+              loading="eager"
+              decoding="sync"
+              fetchpriority="high"
+              sizes="(max-width: 640px) calc(100vw - 1.5rem), min(1200px, 100vw - 3rem)"
+              width={1200}
+              height={600}
+            />
+          </div>
+
+          <div className="border-t border-white/20 bg-slate-950/70 px-5 py-5 text-center backdrop-blur-xl sm:px-8 sm:py-6">
+            {(title || message) && (
+              <div className="mx-auto mb-4 max-w-2xl">
+                {title && (
+                  <h2 id="popup-ad-title" className="text-lg font-bold leading-snug text-white sm:text-xl">
+                    {title}
+                  </h2>
+                )}
+                {message && (
+                  <p id="popup-ad-message" className="mt-1.5 text-sm leading-relaxed text-slate-200 sm:text-base">
+                    {message}
+                  </p>
+                )}
+              </div>
+            )}
+
+            <button
+              onClick={handleCtaClick}
+              className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-[#FFD700] via-amber-400 to-amber-500 px-6 py-2.5 text-sm font-bold text-slate-950 shadow-[0_8px_24px_rgba(251,191,36,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-[0_12px_30px_rgba(251,191,36,0.45)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+            >
+              {ctaText}
+            </button>
+          </div>
         </div>
       </div>
     </div>

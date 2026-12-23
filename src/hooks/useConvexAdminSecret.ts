@@ -4,7 +4,7 @@ import { getConvexAdminSecret } from "@/lib/api";
 export type AdminSecretState =
   | { status: "loading"; secret: null }
   | { status: "ready"; secret: string }
-  | { status: "error"; secret: null };
+  | { status: "error"; secret: null; error: Error };
 
 export const useConvexAdminSecret = (): AdminSecretState => {
   const [state, setState] = useState<AdminSecretState>({ status: "loading", secret: null });
@@ -17,8 +17,9 @@ export const useConvexAdminSecret = (): AdminSecretState => {
       })
       .catch((error) => {
         if (!cancelled) {
-          console.error("Failed to obtain Convex admin secret", error);
-          setState({ status: "error", secret: null });
+          const normalizedError = error instanceof Error ? error : new Error("Unknown error");
+          console.error("Failed to obtain Convex admin secret", normalizedError);
+          setState({ status: "error", secret: null, error: normalizedError });
         }
       });
     return () => {

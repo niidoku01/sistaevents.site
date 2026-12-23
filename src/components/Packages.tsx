@@ -8,7 +8,7 @@ import termsCertified from "@/assets/terms-certified.svg";
 const packages = [
   {
     name: "Basic",
-    price: "From ₵1,500",
+    price: "From ₵2,500",
     description: "Perfect for intimate gatherings and small events",
     features: [
       "Up to 50 guests",
@@ -32,7 +32,7 @@ const packages = [
   },
   {
     name: "Premium",
-    price: "From ₵4,000",
+    price: "From ₵5,000",
     description: "Our most popular choice for medium-sized events",
     features: [
       "Up to 100 guests",

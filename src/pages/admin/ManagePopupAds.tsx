@@ -38,7 +38,7 @@ const EMPTY_FORM = {
   active: false,
 };
 
-const MAX_IMAGE_BYTES = 450 * 1024;
+const MAX_IMAGE_BYTES = 950 * 1024;
 
 const base64Bytes = (dataUrl: string) =>
   Math.ceil(((dataUrl.split(",")[1] || "").length * 3) / 4);
@@ -163,7 +163,15 @@ const ManagePopupAds = () => {
       // isn't configured in this environment.
       let imageUrl = form.imageUrl.trim();
       if (imageUrl.startsWith("data:")) {
-        const imageFile = dataUrlToFile(imageUrl, `popup-${Date.now()}.jpg`);
+        const mimeMatch = /^data:image\/([a-z0-9+.-]+);/i.exec(imageUrl);
+        const ext = mimeMatch?.[1]?.toLowerCase() === "png"
+          ? "png"
+          : mimeMatch?.[1]?.toLowerCase() === "webp"
+            ? "webp"
+            : mimeMatch?.[1]?.toLowerCase() === "gif"
+              ? "gif"
+              : "jpg";
+        const imageFile = dataUrlToFile(imageUrl, `popup-${Date.now()}.${ext}`);
         try {
           imageUrl = await popupAdAPI.uploadImageToR2(imageFile);
         } catch (r2Error) {
@@ -247,7 +255,23 @@ const ManagePopupAds = () => {
     }
   };
 
-  const compressImageToDataUrl = (file: File, maxBytes: number): Promise<string> => {
+  const readFileAsDataUrl = (file: File): Promise<string> =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") resolve(reader.result);
+        else reject(new Error("Failed to read image"));
+      };
+      reader.onerror = () => reject(new Error("Failed to read image"));
+      reader.readAsDataURL(file);
+    });
+
+  const compressImageToDataUrl = async (file: File, maxBytes: number): Promise<string> => {
+    // Preserve crisp original files that are already within the upload budget.
+    if (file.size <= maxBytes) {
+      return readFileAsDataUrl(file);
+    }
+
     return new Promise((resolve, reject) => {
       const img = new Image();
       const objectUrl = URL.createObjectURL(file);
@@ -255,7 +279,7 @@ const ManagePopupAds = () => {
       img.onload = () => {
         URL.revokeObjectURL(objectUrl);
 
-        const maxWidth = 1600;
+        const maxWidth = 2048;
         const baseScale = Math.min(1, maxWidth / img.width);
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
@@ -269,23 +293,28 @@ const ManagePopupAds = () => {
           const height = Math.max(1, Math.round(img.height * baseScale * scale));
           canvas.width = width;
           canvas.height = height;
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
           ctx.drawImage(img, 0, 0, width, height);
         };
 
-        // Try progressively lower quality first, then shrink the canvas.
+        // Try high-quality WebP first (sharper flyer text/graphics), then JPEG fallback.
+        const formats = ["image/webp", "image/jpeg"];
         let scale = 1;
         drawAtScale(scale);
 
-        while (scale >= 0.2) {
-          for (let quality = 0.82; quality >= 0.4; quality -= 0.08) {
-            const dataUrl = canvas.toDataURL("image/jpeg", quality);
-            if (base64Bytes(dataUrl) <= maxBytes) {
-              resolve(dataUrl);
-              return;
+        while (scale >= 0.25) {
+          for (const mime of formats) {
+            for (let quality = 0.94; quality >= 0.68; quality -= 0.06) {
+              const dataUrl = canvas.toDataURL(mime, quality);
+              if (dataUrl.startsWith(`data:${mime}`) && base64Bytes(dataUrl) <= maxBytes) {
+                resolve(dataUrl);
+                return;
+              }
             }
           }
           scale -= 0.1;
-          if (scale >= 0.2) drawAtScale(scale);
+          if (scale >= 0.25) drawAtScale(scale);
         }
 
         reject(
@@ -391,7 +420,7 @@ const ManagePopupAds = () => {
         <div className="space-y-1">
           <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Popup adverts</h2>
           <p className="max-w-xl text-sm text-slate-500">
-            Create a promo popup for the homepage, preview it, and choose which ad goes live.
+            Manage homepage promo ads .
           </p>
         </div>
         <Badge
@@ -407,7 +436,7 @@ const ManagePopupAds = () => {
         <Card className="border-slate-200/60 bg-white/60 shadow-xs backdrop-blur-sm">
           <CardHeader className="pb-4">
             <CardTitle className="text-lg font-bold text-slate-900 sm:text-xl">Create ad</CardTitle>
-            <CardDescription>Upload an image .</CardDescription>
+            <CardDescription>Upload an Ad.</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleCreate} className="space-y-6">
@@ -415,7 +444,7 @@ const ManagePopupAds = () => {
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-3">
                   <label htmlFor="popup-ad-image" className="text-sm font-semibold text-slate-900">
-                    Image
+                    
                   </label>
                   <span className="text-xs text-slate-500">Auto-compressed - 450 KB</span>
                 </div>
@@ -450,7 +479,7 @@ const ManagePopupAds = () => {
                 {imageFileName && !isUploadingImage && (
                   <p className="flex items-center gap-1 text-xs font-medium text-emerald-600">
                     <Check className="h-3.5 w-3.5" />
-                    {imageFileName} ready to save
+                    {imageFileName} ready ...
                   </p>
                 )}
               </div>
@@ -494,7 +523,7 @@ const ManagePopupAds = () => {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold text-slate-900">Celebratory ad</span>
-                      <span className="mt-0.5 block text-xs text-slate-500">confetti pop ads</span>
+                    
                     </span>
                     {form.celebratory && <Check className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />}
                   </button>
@@ -554,8 +583,8 @@ const ManagePopupAds = () => {
                   : isUploadingImage
                     ? "Compressing image..."
                     : form.celebratory
-                      ? "Save celebration ad"
-                      : "Save popup ad"}
+                      ? "Save celebratory ad"
+                      : "Save ad"}
               </Button>
             </form>
           </CardContent>
@@ -574,25 +603,23 @@ const ManagePopupAds = () => {
                   form.celebratory ? "ring-2 ring-amber-300/70" : ""
                 }`}
               >
-                <span className="absolute left-2.5 top-2.5 z-20 rounded-full border border-white/25 bg-slate-950/75 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+                <span className="absolute left-2 top-2 z-20 rounded-full border border-white/25 bg-slate-950/75 px-1.5 py-0.5 text-[9px] font-semibold uppercase leading-none tracking-wider text-white">
                   Ad
                 </span>
-                <div className="relative aspect-[2/1] bg-slate-950/35">
+                <div className="relative flex min-h-[160px] w-full items-center justify-center bg-slate-950/15">
                   {form.imageUrl ? (
-                    <>
-                      <img
-                        src={form.imageUrl}
-                        alt="Ad preview"
-                        className="absolute inset-0 h-full w-full object-contain"
-                        loading="eager"
-                        decoding="async"
-                        width={1200}
-                        height={600}
-                      />
-                      <div className="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent" />
-                    </>
+                    <img
+                      src={form.imageUrl}
+                      alt="Ad preview"
+                      className="block max-h-[260px] w-full object-contain"
+                      style={{ imageRendering: "auto", filter: "contrast(1.03) saturate(1.04)" }}
+                      loading="eager"
+                      decoding="async"
+                      width={1200}
+                      height={600}
+                    />
                   ) : (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-300">
+                    <div className="flex flex-col items-center justify-center gap-2 py-12 text-slate-300">
                       <ImagePlus className="h-7 w-7" />
                       <span className="text-xs font-medium">Image preview</span>
                     </div>
@@ -601,16 +628,16 @@ const ManagePopupAds = () => {
                     <ConfettiBurst count={30} distance="380px" className="absolute inset-0 z-10" />
                   )}
                 </div>
-                <div className="flex items-center justify-between gap-3 border-t border-white/20 bg-slate-950/70 px-4 py-3 backdrop-blur-xl">
-                  <span className="inline-flex min-w-0 items-center truncate rounded-full bg-linear-to-r from-[#FFD700] via-amber-400 to-amber-500 px-4 py-1.5 text-xs font-bold text-slate-950 shadow-xs">
+                <div className="flex items-center justify-between gap-2 border-t border-white/20 bg-slate-950/65 px-3 py-2 backdrop-blur-md">
+                  <span className="inline-flex min-w-0 items-center truncate rounded-full bg-linear-to-r from-[#FFD700] via-amber-400 to-amber-500 px-3 py-1 text-[10px] font-bold text-slate-950 shadow-xs">
                     {form.ctaText || "Book Now"}
                   </span>
                   <Badge
                     variant={form.active ? "default" : "secondary"}
                     className={
                       form.active
-                        ? "shrink-0 border-emerald-400/40 bg-emerald-500/20 text-emerald-200"
-                        : "shrink-0 border-white/20 bg-white/15 text-white"
+                        ? "shrink-0 border-emerald-400/40 bg-emerald-500/20 text-[10px] text-emerald-200"
+                        : "shrink-0 border-white/20 bg-white/15 text-[10px] text-white"
                     }
                   >
                     {form.active ? "Live" : "Inactive"}
@@ -622,7 +649,7 @@ const ManagePopupAds = () => {
             <div className="space-y-2 rounded-xl bg-slate-50/80 p-3 text-xs text-slate-600">
               <p className="flex items-start gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                Activating this ad switches off any other active ad.
+                one ad at a time.
               </p>
             </div>
           </CardContent>
@@ -737,7 +764,7 @@ const ManagePopupAds = () => {
 
       {celebrationPreview && (
         <div
-          className="glass-ad-backdrop fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto p-4 backdrop-blur-md"
+          className="glass-ad-backdrop fixed inset-0 z-[70] flex items-center justify-center overflow-y-auto p-3 sm:p-5"
           role="dialog"
           aria-modal="true"
           aria-label="Celebration ad preview"
@@ -745,54 +772,56 @@ const ManagePopupAds = () => {
         >
           <ConfettiBurst className="absolute inset-0" count={80} distance="110vh" />
 
-          <div className="relative my-auto w-full max-w-[1200px] animate-bounce-in">
+          <div className="relative my-auto w-full max-w-[min(94vw,760px)] animate-bounce-in">
             <div
-              className="glass-ad-card relative w-full overflow-hidden ring-2 ring-amber-300/60"
+              className="glass-ad-card relative w-full overflow-hidden rounded-xl ring-2 ring-amber-300/60 sm:rounded-2xl"
               onClick={(event) => event.stopPropagation()}
             >
-              <span className="absolute left-3 top-3 z-20 rounded-full border border-white/25 bg-slate-950/75 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white">
+              <span className="absolute left-2 top-2 z-20 rounded-full border border-white/25 bg-slate-950/75 px-1.5 py-0.5 text-[9px] font-semibold uppercase leading-none tracking-wider text-white sm:left-2.5 sm:top-2.5">
                 Ad
               </span>
               <button
                 type="button"
                 onClick={() => setCelebrationPreview(null)}
                 aria-label="Close celebration preview"
-                className="absolute right-3 top-3 z-20 rounded-full border border-white/25 bg-slate-950/75 p-1.5 text-white transition-colors hover:bg-slate-950"
+                className="absolute right-2 top-2 z-20 rounded-full border border-white/25 bg-slate-950/75 p-1 text-white transition-colors hover:bg-slate-950 sm:right-2.5 sm:top-2.5 sm:p-1.5"
               >
-                <X className="h-4 w-4" />
+                <X className="h-3.5 w-3.5" />
               </button>
 
-              <div className="relative aspect-[2/1] bg-slate-950/35">
+              <div className="relative flex w-full items-center justify-center bg-slate-950/15">
                 <img
                   src={celebrationPreview.imageUrl}
                   alt="Celebration ad preview"
-                  className="absolute inset-0 h-full w-full object-contain"
+                  className="block max-h-[64dvh] w-full object-contain sm:max-h-[70dvh]"
+                  style={{ imageRendering: "auto", filter: "contrast(1.03) saturate(1.04)" }}
                   loading="eager"
                   decoding="async"
                   width={1200}
                   height={600}
                 />
-                <div className="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent" />
               </div>
 
-              <div className="border-t border-white/20 bg-slate-950/70 px-5 py-4 backdrop-blur-xl">
-                <p className="text-lg font-bold text-white">
-                  Your celebration ad is {celebrationPreview.active ? "live!" : "saved!"}
-                </p>
-                <p className="mt-1 text-xs text-slate-200">
-                  {celebrationPreview.active
-                    ? "It's now active on the homepage with a confetti pop."
-                    : "Activate it from the list below to show it on the homepage."}
-                </p>
-                <div className="mt-3 flex items-center justify-between gap-3">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-[#FFD700] via-amber-400 to-amber-500 px-4 py-2 text-xs font-bold text-slate-950">
+              <div className="flex flex-col items-center gap-2 border-t border-white/20 bg-slate-950/65 px-3 py-2 text-center backdrop-blur-md sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-2.5 sm:text-left">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[11px] font-semibold leading-tight text-white sm:text-xs">
+                    Celebration ad is {celebrationPreview.active ? "live!" : "saved!"}
+                  </p>
+                  <p className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-slate-200/90 sm:text-[11px]">
+                    {celebrationPreview.active
+                      ? "It's now active on the homepage with a confetti pop."
+                      : "Activate it from the list below to show it on the homepage."}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <span className="inline-flex items-center rounded-full bg-linear-to-r from-[#FFD700] via-amber-400 to-amber-500 px-3 py-1 text-[10px] font-bold text-slate-950 sm:text-[11px]">
                     {celebrationPreview.ctaText}
                   </span>
                   <Button
                     type="button"
                     size="sm"
                     onClick={() => setCelebrationPreview(null)}
-                    className="rounded-lg bg-white/15 font-semibold text-white hover:bg-white/25"
+                    className="h-auto rounded-full bg-white/15 px-3 py-1 text-[10px] font-semibold text-white hover:bg-white/25 sm:text-[11px]"
                   >
                     Close
                   </Button>

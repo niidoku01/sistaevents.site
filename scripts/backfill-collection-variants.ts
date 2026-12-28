@@ -48,7 +48,8 @@ const prodUrlMatch = productionEnvFile.match(/VITE_CONVEX_URL\s*=\s*"?(https?:\/
 const CONVEX_URL = prodUrlMatch ? prodUrlMatch[1].trim() : "";
 const ADMIN_SECRET = CONVEX_ADMIN_SECRET;
 
-const VARIANT_WIDTHS = [480, 800, 1280];
+const VARIANT_WIDTHS = [480, 800, 1280, 1920, 2560];
+const refreshAll = process.argv.includes("--refresh");
 
 function ensure(configured: string, label: string) {
   if (!configured) console.error(`FAILED: ${label} is not configured in server/.env`);
@@ -69,8 +70,10 @@ async function main() {
   });
 
   const images = await convex.query(api.collectionImages.listImagesAdmin, { secret: ADMIN_SECRET });
-  const candidates = images.filter((img: { srcset?: string | null; r2Key?: string | null }) => !img.srcset && img.r2Key);
-  console.log(`Images without variants: ${candidates.length} / ${images.length}`);
+  const candidates = images.filter((img: { srcset?: string | null; r2Key?: string | null }) =>
+    img.r2Key && (refreshAll || !img.srcset)
+  );
+  console.log(`${refreshAll ? "Images to refresh" : "Images without variants"}: ${candidates.length} / ${images.length}`);
 
   let ok = 0;
   let failed = 0;
@@ -92,9 +95,9 @@ async function main() {
         const variantBody = await sharp(original, { failOn: "none" })
           .rotate()
           .resize({ width, withoutEnlargement: true })
-          .webp({ quality: 82 })
+          .webp({ quality: 90, effort: 6, smartSubsample: true })
           .toBuffer();
-        const key = `${baseKey}-${width}.webp`;
+        const key = `${baseKey}-q90-${width}.webp`;
         await s3.send(new PutObjectCommand({ Bucket: R2_BUCKET_NAME, Key: key, Body: variantBody, ContentType: "image/webp" }));
         srcsetParts.push(`${R2_PUBLIC_URL}/${key} ${width}w`);
       }

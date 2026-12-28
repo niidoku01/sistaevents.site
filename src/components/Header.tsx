@@ -112,17 +112,19 @@ export const Header = () => {
         <div className="header-row flex items-center justify-between">
           <Link to="/" aria-label="Sista Events & Rentals home" className="header-brand-link group">
             <img
-              src={images.misc.decSistaLogoSvg}
+              src={images.misc.decSistaLogo}
+              srcSet={images.misc.decSistaLogoSrcSet}
+              sizes="72px"
               alt="Sista Events & Rentals home"
               className="logo-icon header-logo"
               loading="eager"
               decoding="async"
               fetchPriority="high"
-              width={480}
-              height={480}
+              width={512}
+              height={512}
             />
             <div className="header-brand-name min-w-0 max-w-[calc(100vw-8rem)]">
-              <p className="text-xs sm:text-base md:text-lg lg:text-xl font-bold bg-linear-to-r from-[#FFD700] to-accent to-primary bg-clip-text text-transparent truncate whitespace-nowrap drop-shadow-sm">
+              <p className="text-xs sm:text-base md:text-lg lg:text-xl font-bold bg-gradient-to-r from-black/60 via-black to-black/60 bg-clip-text text-transparent truncate whitespace-nowrap">
                 SISTA EVENTS AND RENTALS
               </p>
             </div>

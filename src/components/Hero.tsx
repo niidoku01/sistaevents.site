@@ -103,7 +103,7 @@ const HeroContent = () => {
         <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-primary-foreground mb-4 sm:mb-6 animate-fade-in leading-tight">
            WE PLAN EVENTS  
           <br />
-          <span className="text-[11px] sm:text-xs md:text-sm lg:text-base bg-gradient-accent bg-clip-text text-transparent mt-2 sm:mt-4 block max-w-3xl mx-auto text-center text-balance">
+          <span className="text-[11px] sm:text-xs md:text-sm lg:text-base bg-gradient-accent bg-clip-text text-transparent mt-2 sm:mt-4 block max-w-3xl mx-auto text-center text-balance whitespace-nowrap">
           Weddings . Funerals . Parties . Graduation . Corporate Events
           </span>
         </h1>

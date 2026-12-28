@@ -178,10 +178,11 @@ const PopupAdWithConvex = () => {
   const title = adTitle(ad);
   const message = ad.message?.trim() ?? "";
   const ctaText = ad.ctaText?.trim() || "Book Now";
+  const hasCopy = Boolean(title || message);
 
   return (
     <div
-      className={`glass-ad-backdrop fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 opacity-0 backdrop-blur-md transition-all duration-300 ease-out sm:p-6 ${
+      className={`glass-ad-backdrop fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 opacity-0 transition-opacity duration-300 ease-out sm:p-5 ${
         animateIn ? "opacity-100" : ""
       }`}
       role="dialog"
@@ -196,22 +197,22 @@ const PopupAdWithConvex = () => {
       )}
 
       <div
-        className={`relative z-10 max-h-[calc(100dvh-1.5rem)] w-full max-w-[1200px] will-change-transform ${
+        className={`relative z-10 max-h-[calc(100dvh-1.5rem)] w-full max-w-[min(94vw,760px)] will-change-transform ${
           animateIn ? "animate-bounce-in" : "scale-90 opacity-0 translate-y-6"
         }`}
       >
         <div
           ref={dialogRef}
-          className={`glass-ad-card relative max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto overscroll-contain ${
+          className={`glass-ad-card relative max-h-[calc(100dvh-1.5rem)] w-full overflow-y-auto overscroll-contain rounded-xl sm:rounded-2xl ${
             celebratory
-              ? "shadow-[0_0_80px_rgba(251,191,36,0.45)]"
+              ? "shadow-[0_0_64px_rgba(251,191,36,0.4)]"
               : ""
           }`}
           onClick={(event) => event.stopPropagation()}
         >
           <span
             aria-label="Advertisement"
-            className="absolute left-3 top-3 z-20 rounded-full border border-white/25 bg-slate-950/75 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-white shadow-sm backdrop-blur-md"
+            className="absolute left-2 top-2 z-20 rounded-full border border-white/25 bg-slate-950/75 px-1.5 py-0.5 text-[9px] font-semibold uppercase leading-none tracking-wider text-white shadow-sm backdrop-blur-md sm:left-2.5 sm:top-2.5"
           >
             Ad
           </span>
@@ -220,35 +221,42 @@ const PopupAdWithConvex = () => {
             ref={closeButtonRef}
             onClick={handleClose}
             aria-label="Close popup ad"
-            className="absolute right-3 top-3 z-20 rounded-full border border-white/25 bg-slate-950/70 p-2 text-white shadow-lg backdrop-blur-xl transition-colors hover:bg-slate-950/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
+            className="absolute right-2 top-2 z-20 rounded-full border border-white/25 bg-slate-950/70 p-1 text-white shadow-md backdrop-blur-xl transition-colors hover:bg-slate-950/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 sm:right-2.5 sm:top-2.5 sm:p-1.5"
           >
-            <X className="h-4 w-4" />
+            <X className="h-3.5 w-3.5" />
           </button>
 
-          <div className="relative aspect-[2/1] max-h-[55dvh] w-full bg-slate-950/35">
+          <div className="relative flex w-full items-center justify-center overflow-hidden bg-slate-950/15">
             <img
               src={ad.imageUrl}
               alt={title || "Promotion"}
-              className="absolute inset-0 h-full w-full object-contain"
+              className="block max-h-[64dvh] w-full object-contain sm:max-h-[70dvh]"
+              style={{ imageRendering: "auto", filter: "contrast(1.03) saturate(1.04)" }}
               loading="eager"
               decoding="sync"
               fetchpriority="high"
-              sizes="(max-width: 640px) calc(100vw - 1.5rem), min(1200px, 100vw - 3rem)"
+              sizes="(max-width: 640px) 94vw, min(760px, 92vw)"
               width={1200}
               height={600}
             />
           </div>
 
-          <div className="border-t border-white/20 bg-slate-950/70 px-5 py-5 text-center backdrop-blur-xl sm:px-8 sm:py-6">
-            {(title || message) && (
-              <div className="mx-auto mb-4 max-w-2xl">
+          <div
+            className={`border-t border-white/20 bg-slate-950/65 px-3 py-2 backdrop-blur-md sm:px-4 sm:py-2.5 ${
+              hasCopy
+                ? "flex flex-col items-center gap-1.5 text-center sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:text-left"
+                : "flex justify-center"
+            }`}
+          >
+            {hasCopy && (
+              <div className="min-w-0 flex-1">
                 {title && (
-                  <h2 id="popup-ad-title" className="text-lg font-bold leading-snug text-white sm:text-xl">
+                  <h2 id="popup-ad-title" className="truncate text-[11px] font-semibold leading-tight text-white sm:text-xs">
                     {title}
                   </h2>
                 )}
                 {message && (
-                  <p id="popup-ad-message" className="mt-1.5 text-sm leading-relaxed text-slate-200 sm:text-base">
+                  <p id="popup-ad-message" className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-slate-200/90 sm:text-[11px]">
                     {message}
                   </p>
                 )}
@@ -257,7 +265,7 @@ const PopupAdWithConvex = () => {
 
             <button
               onClick={handleCtaClick}
-              className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-[#FFD700] via-amber-400 to-amber-500 px-6 py-2.5 text-sm font-bold text-slate-950 shadow-[0_8px_24px_rgba(251,191,36,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-[0_12px_30px_rgba(251,191,36,0.45)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-linear-to-r from-[#FFD700] via-amber-400 to-amber-500 px-3 py-1 text-[10px] font-bold text-slate-950 shadow-[0_4px_14px_rgba(251,191,36,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:brightness-105 hover:shadow-[0_6px_18px_rgba(251,191,36,0.4)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-1 focus-visible:ring-offset-slate-950 sm:px-3.5 sm:py-1.5 sm:text-[11px]"
             >
               {ctaText}
             </button>

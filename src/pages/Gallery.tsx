@@ -5,7 +5,7 @@ import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { Button } from "@/components/ui/button";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import { X, ChevronLeft, ChevronRight, ZoomIn } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, ZoomIn, ArrowUpRight } from "lucide-react";
 import { useQuery } from "convex/react";
 import { api } from "../../convex/_generated/api";
 import { getOrderedImages, ensureImagesInOrder, applyServerLayout } from "../lib/collectionOrder";
@@ -18,7 +18,7 @@ type Category = "weddings" | "funerals" | "corporate";
 const categoryOrder: Category[] = ["weddings", "funerals", "corporate"];
 
 const categoryTitleMap: Record<Category, string> = {
-  weddings: "Weddings / Celebrations",
+  weddings: "Weddings/Celebrations",
   funerals: "Funerals",
   corporate: "Corporate",
 };
@@ -425,19 +425,18 @@ export default function OurCollection() {
       <Header />
       <main className="flex-1 pt-14 sm:pt-16 lg:pt-20">
         <div className="container mx-auto px-4 lg:px-6 max-w-7xl">
-          <div className="relative overflow-hidden rounded-3xl border border-amber-100 bg-linear-to-br from-amber-50 via-white to-sky-50 px-6 sm:px-8 py-8 sm:py-10 mb-8 sm:mb-10">
+          <div className="relative overflow-hidden rounded-3xl border border-amber-200/50 bg-white/35 px-5 sm:px-8 py-5 sm:py-7 mb-6 sm:mb-8 shadow-lg shadow-amber-900/5 backdrop-blur-2xl backdrop-saturate-150">
               <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-amber-200/35 blur-3xl" />
               <div className="absolute -bottom-16 -left-16 h-44 w-44 rounded-full bg-sky-200/35 blur-3xl" />
 
               <div className="relative">
-                <h1 className="text-1xl sm:text-2xl md:text-3xl font-bold bg-linear-to-r from-[#FFD700] to-amber-500 bg-clip-text text-transparent tracking-tight">OUR COLLECTION</h1>
-                <p className="mt-2 text-sm sm:text-base text-slate-700">Gallery Experience</p>
+                <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold bg-gradient-accent bg-clip-text text-transparent tracking-tight">Our collection</h1>
               </div>
             </div>
 
             {!selectedCategory ? (
               <div>
-                <div className="flex flex-col sm:flex-row gap-5 sm:gap-6 max-w-6xl mx-auto">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6 max-w-7xl mx-auto">
                   {categoryOrder.map((category) => {
                     const images = imagesByCategory[category];
                     const cover = getCoverImage(images, category);
@@ -446,33 +445,45 @@ export default function OurCollection() {
                       <button
                         key={category}
                         type="button"
-                        className="group text-left w-full sm:flex-1 sm:min-w-0"
+                        className="group w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-4"
+                        aria-label={`Browse ${categoryTitleMap[category]}, ${images.length} ${images.length === 1 ? "image" : "images"}`}
                         onClick={() => setSelectedCategory(category)}
                         onPointerEnter={() => preloadCategoryPreview(category)}
                         onFocus={() => preloadCategoryPreview(category)}
                         onTouchStart={() => preloadCategoryPreview(category)}
                       >
-                        <div className="relative overflow-hidden rounded-2xl border border-white/50 bg-white shadow-xs hover:shadow-2xl transition-all duration-300 ring-1 ring-black/5">
-                          <div className={`bg-slate-200/80 ${isLoaded ? "" : "animate-pulse"}`}>
-                            <img
-                              src={cover.url}
-                              srcSet={cover.srcset}
-                              alt={categoryTitleMap[category]}
-                              className={`w-full h-full object-cover group-hover:scale-105 transition-all duration-700 ${isLoaded ? "opacity-100" : "opacity-0"}`}
-                              loading={category === "weddings" ? "eager" : "lazy"}
-                              fetchpriority={category === "weddings" ? "high" : "auto"}
-                              decoding="async"
-                              sizes={COVER_SIZES}
-                              width={cover.width}
-                              height={cover.height}
-                              onLoad={() => markImageLoaded(`cover-${category}`)}
-                              onError={() => markImageLoaded(`cover-${category}`)}
-                            />
-                            <div className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 to-black/10" />
-                            <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
-                              <h3 className="text-white text-xl sm:text-2xl font-bold tracking-tight">
-                                {categoryTitleMap[category]}
-                              </h3>
+                        <div className="relative isolate px-2 pb-3 transition-transform duration-300 group-hover:-translate-y-1">
+                          <span aria-hidden="true" className="absolute inset-x-5 top-2 bottom-1 rounded-[1.75rem] bg-amber-100 shadow-sm rotate-3 transition-transform duration-300 group-hover:rotate-2" />
+                          <span aria-hidden="true" className="absolute inset-x-3 top-1 bottom-1 rounded-[1.75rem] bg-white shadow-md -rotate-2 transition-transform duration-300 group-hover:-rotate-3" />
+                          <div className="relative overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white p-2.5 shadow-xl ring-1 ring-slate-900/5 transition-shadow duration-300 group-hover:shadow-2xl">
+                            <div className={`relative aspect-[4/3] overflow-hidden rounded-[1.25rem] bg-slate-200 ${isLoaded ? "" : "animate-pulse"}`}>
+                              <img
+                                src={cover.url}
+                                srcSet={cover.srcset}
+                                alt={categoryTitleMap[category]}
+                                className={`absolute inset-0 h-full w-full object-cover transition-[opacity,transform] duration-700 group-hover:scale-105 ${isLoaded ? "opacity-100" : "opacity-0"}`}
+                                loading={category === "weddings" ? "eager" : "lazy"}
+                                fetchpriority={category === "weddings" ? "high" : "auto"}
+                                decoding="async"
+                                sizes={COVER_SIZES}
+                                width={cover.width}
+                                height={cover.height}
+                                onLoad={() => markImageLoaded(`cover-${category}`)}
+                                onError={() => markImageLoaded(`cover-${category}`)}
+                              />
+                            </div>
+                            <div className="flex min-h-14 items-center justify-between gap-3 px-3 pt-3 pb-1 sm:px-4">
+                              <div className="min-w-0">
+                                <h3 className="text-lg sm:text-xl font-bold leading-tight text-slate-900">
+                                  {category === "weddings" ? "Weddings" : categoryTitleMap[category]}
+                                </h3>
+                                {category === "weddings" && (
+                                  <p className="mt-0.5 text-xs sm:text-sm font-medium text-slate-500/75">/ Celebrations</p>
+                                )}
+                              </div>
+                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/80 bg-cyan-50/40 text-amber-700 shadow-inner ring-1 ring-cyan-100/70 backdrop-blur-sm transition-all duration-300 group-hover:border-amber-500 group-hover:bg-amber-500 group-hover:text-white">
+                                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                              </span>
                             </div>
                           </div>
                         </div>
@@ -566,6 +577,7 @@ export default function OurCollection() {
                 </div>
 
                 <div className="py-1 sm:py-2">
+                  <h2 className="sr-only">{categoryTitleMap[selectedCategory]}</h2>
                   {renderImageGrid(visibleCategoryImages || undefined)}
 
                   {hasMoreImages && (

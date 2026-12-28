@@ -1,4 +1,5 @@
-import { Mail, Phone, MapPin } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { LoaderCircle, Mail, Phone, MapPin } from "lucide-react";
 import { Link } from "react-router-dom";
 
 const InstagramIcon = ({ className }: { className?: string }) => (
@@ -26,6 +27,26 @@ const TikTokIcon = ({ className }: { className?: string }) => (
 );
 
 export const Footer = () => {
+  const [openingDestination, setOpeningDestination] = useState<string | null>(null);
+  const destinationTimer = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (destinationTimer.current !== null) {
+      window.clearTimeout(destinationTimer.current);
+    }
+  }, []);
+
+  const showDestinationTransition = (destination: string) => {
+    if (destinationTimer.current !== null) {
+      window.clearTimeout(destinationTimer.current);
+    }
+    setOpeningDestination(destination);
+    destinationTimer.current = window.setTimeout(() => {
+      setOpeningDestination(null);
+      destinationTimer.current = null;
+    }, 900);
+  };
+
   return (
     <footer className="bg-black text-primary-foreground py-12 lg:py-16 relative">
       <div className="footer-gradient-border absolute top-0 left-0 right-0" />
@@ -103,19 +124,27 @@ export const Footer = () => {
                 href="https://instagram.com/sistaevents.rentals"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary-foreground/10 hover:bg-accent/20 flex items-center justify-center transition-all duration-200 group hover:scale-110"
+                onClick={() => showDestinationTransition("Instagram")}
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary-foreground/10 hover:bg-accent/20 active:scale-90 flex items-center justify-center transition-all duration-200 group hover:scale-110"
                 aria-label="Instagram"
+                aria-busy={openingDestination === "Instagram"}
               >
-                <InstagramIcon className="w-4 h-4 sm:w-5 sm:h-5 group-hover:scale-110 transition-transform" />
+                {openingDestination === "Instagram"
+                  ? <LoaderCircle className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
+                  : <InstagramIcon className="w-4 h-4 sm:w-5 sm:h-5 group-hover:scale-110 transition-transform" />}
               </a>
               <a
                 href="https://tiktok.com/@sistaevents.rentals"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary-foreground/10 hover:bg-accent/20 flex items-center justify-center transition-all duration-200 group hover:scale-110"
+                onClick={() => showDestinationTransition("TikTok")}
+                className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary-foreground/10 hover:bg-accent/20 active:scale-90 flex items-center justify-center transition-all duration-200 group hover:scale-110"
                 aria-label="TikTok"
+                aria-busy={openingDestination === "TikTok"}
               >
-                <TikTokIcon className="w-4 h-4 sm:w-5 sm:h-5 group-hover:scale-110 transition-transform" />
+                {openingDestination === "TikTok"
+                  ? <LoaderCircle className="w-4 h-4 sm:w-5 sm:h-5 animate-spin" />
+                  : <TikTokIcon className="w-4 h-4 sm:w-5 sm:h-5 group-hover:scale-110 transition-transform" />}
               </a>
             </div>
             <div className="space-y-2 text-xs sm:text-sm text-primary-foreground/80">
@@ -131,9 +160,13 @@ export const Footer = () => {
                 href="https://www.google.com/maps/search/?api=1&query=Sista+Events+and+Rentals+Kingstown"
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => showDestinationTransition("Google Maps")}
                 className="flex items-center gap-2 hover:text-accent transition-colors duration-200"
+                aria-busy={openingDestination === "Google Maps"}
               >
-                <MapPin className="w-4 h-4" />
+                {openingDestination === "Google Maps"
+                  ? <LoaderCircle className="w-4 h-4 animate-spin" />
+                  : <MapPin className="w-4 h-4" />}
                 <span>Amanfro-Kingstown,Kasoa</span>
               </a>
             </div>
@@ -154,6 +187,17 @@ export const Footer = () => {
           </p>
         </div>
       </div>
+      {openingDestination && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          className="fixed bottom-5 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/20 bg-slate-900/90 px-4 py-2.5 text-sm font-medium text-white shadow-xl backdrop-blur-xl animate-in fade-in slide-in-from-bottom-2 duration-200"
+        >
+          <LoaderCircle className="h-4 w-4 animate-spin text-amber-300" />
+          <span>Opening {openingDestination}…</span>
+        </div>
+      )}
     </footer>
   );
 };

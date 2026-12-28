@@ -4,6 +4,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --font-sans: "Syne", "Noto Sans", "Segoe UI Symbol", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Syne", "Noto Sans", "Segoe UI Symbol", ui-sans-serif, system-ui, sans-serif;
+
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
@@ -221,8 +224,20 @@
 
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-sans);
     overflow-x: hidden;
     overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    font-weight: 800 !important;
+    letter-spacing: -0.02em;
   }
 
   html {
@@ -650,14 +665,17 @@ a:focus-visible {
 }
 
 .header-logo {
-  height: 48px;
-  filter: drop-shadow(0 2px 6px rgba(255, 215, 0, 0.3));
+  width: 54px;
+  height: 54px;
+  max-width: none;
+  background: transparent;
+  filter: drop-shadow(0 2px 4px rgba(180, 130, 0, 0.22));
   transition: transform 200ms ease, filter 200ms ease;
 }
 
 .header-brand-link:hover .header-logo {
-  transform: scale(1.05);
-  filter: drop-shadow(0 3px 9px rgba(255, 215, 0, 0.4));
+  transform: scale(1.06);
+  filter: drop-shadow(0 3px 7px rgba(180, 130, 0, 0.26));
 }
 
 .header-brand-link {
@@ -666,7 +684,7 @@ a:focus-visible {
   min-height: 44px;
   align-items: center;
   gap: 8px;
-  padding: 12px 8px 12px 0;
+  padding: 6px 8px 6px 0;
   border-radius: 0.75rem;
 }
 
@@ -690,7 +708,8 @@ a:focus-visible {
   }
 
   .header-logo {
-    height: 60px;
+    width: 64px;
+    height: 64px;
   }
 
   .header-brand-link {
@@ -709,7 +728,8 @@ a:focus-visible {
   }
 
   .header-logo {
-    height: 68px;
+    width: 72px;
+    height: 72px;
   }
 }
 
@@ -720,9 +740,11 @@ body.modal-open {
 
 .glass-ad-backdrop {
   background:
-    radial-gradient(circle at 18% 20%, rgba(255, 215, 0, 0.22), transparent 46%),
-    radial-gradient(circle at 82% 78%, rgba(245, 158, 11, 0.22), transparent 48%),
-    linear-gradient(135deg, rgba(15, 23, 42, 0.78) 0%, rgba(30, 41, 59, 0.72) 55%, rgba(69, 26, 3, 0.68) 100%);
+    radial-gradient(circle at 20% 20%, rgba(255, 215, 0, 0.1), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(245, 158, 11, 0.1), transparent 48%),
+    rgba(15, 23, 42, 0.34);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
 .glass-ad-card {

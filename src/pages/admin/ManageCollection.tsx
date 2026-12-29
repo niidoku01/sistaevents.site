@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
 import { Trash2, Image as ImageIcon, RefreshCw, ExternalLink, Loader2, X, ArrowUp, ArrowDown, ArrowLeftRight, EyeOff, Eye, RotateCcw, FolderOpen, Upload } from "lucide-react";
 import { collectionAPI } from "@/lib/api";
+import { readCachedGalleryImages } from "@/lib/galleryCache";
 import { staticCollectionImagesByCategory, type CollectionCategory, type StaticCollectionImage } from "@/lib/staticCollections";
 import { useAdminConfirm } from "@/components/admin/AdminConfirmProvider";
 import { getOrderedImages, getOrderRaw, ensureImagesInOrder, moveImage, swapImages, toggleHidden, isHidden, removeFromOrder, resetOrder, syncOrderFromServer, pushOrderToServer } from "@/lib/collectionOrder";
@@ -72,8 +73,16 @@ const ManageCollection = () => {
       }
     } catch (err: unknown) {
       console.error("Failed to fetch collection images:", err);
-      setFetchError(err instanceof Error ? err.message : "Failed to load images");
-      setUploadedImages([]);
+      setFetchError("Showing cached uploads when available and built-in collection photos otherwise.");
+      setUploadedImages(
+        readCachedGalleryImages().map((image): UploadedImage => ({
+          ...image,
+          storageId: null,
+          r2Key: null,
+          size: 0,
+          contentType: "image/*",
+        }))
+      );
     } finally {
       setLoading(false);
     }
@@ -291,8 +300,8 @@ const ManageCollection = () => {
 
           {/* Fetch error */}
           {fetchError && (
-            <div className="rounded-xl border border-red-200/60 bg-linear-to-r from-red-50 to-red-100/50 p-3 text-sm text-red-800 shadow-xs backdrop-blur-sm">
-              <strong>Failed to load images:</strong> {fetchError}
+            <div role="status" className="rounded-xl border border-amber-200/60 bg-linear-to-r from-amber-50 to-amber-100/50 p-3 text-sm text-amber-900 shadow-xs backdrop-blur-sm">
+              <strong>Live uploads are temporarily unavailable.</strong> {fetchError}
             </div>
           )}
 

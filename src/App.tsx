@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -26,8 +26,6 @@ const queryClient = new QueryClient({
   },
 });
 
-const MINIMUM_SPLASH_MS = 600;
-const MAXIMUM_SPLASH_MS = 4000;
 const GALLERY_PREWARM_MS = 5 * 60 * 1000;
 
 type NetworkInformationLike = {
@@ -85,67 +83,52 @@ const GalleryDataPrewarm = () => {
   return null;
 };
 
-const App = () => {
-  const [showContent, setShowContent] = useState(false);
-
+/**
+ * Warms the gallery chunk during idle time on the homepage so opening the
+ * collection is instant without delaying the first paint of the homepage.
+ */
+const GalleryChunkPrewarm = () => {
   useEffect(() => {
-    const start = performance.now();
+    const path = window.location.pathname;
+    if (path !== "/" && path !== "") return;
 
-    const preload = async () => {
-      const path = window.location.pathname;
-      const routeChunk = path.startsWith("/admin")
-        ? import("./pages/admin/AdminShell")
-        : path.startsWith("/our-collection")
-          ? import("./pages/Gallery")
-          : path.startsWith("/privacy-policy")
-            ? import("./pages/PrivacyPolicy")
-            : path === "/" || path === ""
-              ? import("./pages/Index")
-              : import("./pages/NotFound");
-
-      const chunks = [routeChunk];
-      // Preload the gallery on the homepage so opening the collection is instant,
-      // but keep the admin bundle out of the public critical path.
-      if (path === "/" || path === "") {
-        chunks.push(import("./pages/Gallery"));
-      }
-
-      await Promise.allSettled(chunks);
+    const preload = () => {
+      void import("./pages/Gallery").catch(() => undefined);
     };
 
-    preload().then(() => {
-      const elapsed = performance.now() - start;
-      const remaining = Math.max(MINIMUM_SPLASH_MS - elapsed, 0);
-      setTimeout(() => setShowContent(true), remaining);
-    });
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(preload, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
 
-    const safetyTimer = setTimeout(() => setShowContent(true), MAXIMUM_SPLASH_MS);
-    return () => clearTimeout(safetyTimer);
+    const timer = window.setTimeout(preload, 1200);
+    return () => window.clearTimeout(timer);
   }, []);
 
+  return null;
+};
+
+const App = () => {
   return (
     <QueryClientProvider client={queryClient}>
       <GalleryDataPrewarm />
-      {showContent ? (
-        <TooltipProvider>
-          <Toaster />
-          <Sonner />
-          <BrowserRouter>
-            <ScrollToTop />
-            <Suspense fallback={<AppLoadingFallback />}>
-              <Routes>
-                <Route path="/" element={<Index />} />
-                <Route path="/our-collection" element={<OurCollection />} />
-                <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-                <Route path="/admin/*" element={<AdminShell />} />
-                <Route path="*" element={<NotFound />} />
-              </Routes>
-            </Suspense>
-          </BrowserRouter>
-        </TooltipProvider>
-      ) : (
-        <AppLoadingFallback />
-      )}
+      <GalleryChunkPrewarm />
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <ScrollToTop />
+          <Suspense fallback={<AppLoadingFallback />}>
+            <Routes>
+              <Route path="/" element={<Index />} />
+              <Route path="/our-collection" element={<OurCollection />} />
+              <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+              <Route path="/admin/*" element={<AdminShell />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+        </BrowserRouter>
+      </TooltipProvider>
     </QueryClientProvider>
   );
 };

@@ -523,7 +523,7 @@ const Billing: React.FC = () => {
       )}
 
       {/* ── Content grid ────────────────────────────────── */}
-      <div className="grid grid-cols-1 xl:grid-cols-[1fr,460px] gap-6 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr),minmax(0,560px)] gap-6 items-start">
         {/* Form column */}
         <div className="space-y-5 min-w-0">
           {/* Document details */}
@@ -895,7 +895,7 @@ const Billing: React.FC = () => {
           </div>
 
           <div className="rounded-2xl border border-slate-200/60 bg-white shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden">
-            <div className="h-[2px] bg-linear-to-r from-amber-500/70 via-amber-400/50 to-transparent" />
+            <div className="h-[2px] bg-linear-to-r from-amber-600/70 via-amber-500/40 to-transparent" />
             <PreviewDocument doc={doc} />
           </div>
 
@@ -975,7 +975,7 @@ function PreviewDocument({ doc }: { doc: BillingDoc }) {
 
   return (
     <div
-      className={`text-slate-800 p-4 sm:p-7 text-[11px] leading-relaxed max-h-[640px] overflow-y-auto ${
+      className={`text-slate-800 p-5 sm:p-8 text-[11px] leading-relaxed max-h-[640px] overflow-y-auto ${
         isInvoice ? "bg-white" : ""
       }`}
       style={isInvoice ? undefined : { backgroundColor: RECEIPT_PAPER }}
@@ -991,19 +991,19 @@ function PreviewDocument({ doc }: { doc: BillingDoc }) {
         </div>
       </div>
 
-      <div className="h-px bg-linear-to-r from-amber-500 to-amber-500/20 my-4" />
+      <div className="h-[2px] bg-amber-600 my-4" />
 
       {/* Bill to left + invoice details right */}
       <div className="flex justify-between gap-4 flex-wrap">
-        <div>
+        <div className="min-w-0">
           <p className="text-[9px] font-bold text-amber-600 uppercase tracking-widest">Billed to</p>
-          <p className="font-bold mt-1 text-slate-900">{doc.clientName || "Client Name"}</p>
-          {doc.clientAddress && <p className="text-[10px] text-slate-500">{doc.clientAddress}</p>}
+          <p className="font-bold mt-1 text-slate-900 break-words">{doc.clientName || "Client Name"}</p>
+          {doc.clientAddress && <p className="text-[10px] text-slate-500 break-words">{doc.clientAddress}</p>}
           {(doc.clientEmail || doc.clientPhone) && (
-            <p className="text-[10px] text-slate-500">{[doc.clientEmail, doc.clientPhone].filter(Boolean).join(" / ")}</p>
+            <p className="text-[10px] text-slate-500 break-words">{[doc.clientEmail, doc.clientPhone].filter(Boolean).join(" / ")}</p>
           )}
         </div>
-        <div className="text-right shrink-0 space-y-0.5 text-[10px]">
+        <div className="text-right min-w-0 space-y-0.5 text-[10px] break-words">
           <p className="text-[9px] font-bold text-amber-600 uppercase tracking-widest pb-1">
             {isInvoice ? "Invoice details" : "Receipt details"}
           </p>
@@ -1019,22 +1019,22 @@ function PreviewDocument({ doc }: { doc: BillingDoc }) {
       {/* Line items — invoice: table with rate/qty/amount · receipt: description + centered bill total */}
       {isInvoice ? (
         <>
-          <table className="w-full mt-4 text-[9px] sm:text-[10px] border-collapse">
+          <table className="w-full table-fixed mt-4 text-[9px] sm:text-[10px] border-collapse">
             <thead>
               <tr className="text-white text-left">
-                <th className="bg-slate-800 px-1.5 sm:px-2 py-1.5 font-semibold">Description</th>
-                <th className="bg-slate-800 px-1.5 sm:px-2 py-1.5 font-semibold text-right">Rate</th>
-                <th className="bg-slate-800 px-1.5 sm:px-2 py-1.5 font-semibold text-center">Qty</th>
-                <th className="bg-slate-800 px-1.5 sm:px-2 py-1.5 font-semibold text-right">Amount</th>
+                <th className="w-[48%] bg-slate-800 px-1.5 sm:px-2 py-1.5 font-semibold">Description</th>
+                <th className="w-[18%] bg-slate-800 px-1.5 sm:px-2 py-1.5 font-semibold text-right">Rate</th>
+                <th className="w-[12%] bg-slate-800 px-1.5 sm:px-2 py-1.5 font-semibold text-center">Qty</th>
+                <th className="w-[22%] bg-slate-800 px-1.5 sm:px-2 py-1.5 font-semibold text-right">Amount</th>
               </tr>
             </thead>
             <tbody>
               {doc.items.map((it, i) => (
                 <tr key={it.id} className={i % 2 === 0 ? "bg-white" : "bg-slate-50"}>
-                  <td className="px-1.5 sm:px-2 py-1.5 border border-slate-200 font-medium">{it.description || "Item"}</td>
-                  <td className="px-1.5 sm:px-2 py-1.5 border border-slate-200 text-right text-slate-500">{money(it.unitPrice || 0, doc.currency)}</td>
+                  <td className="px-1.5 sm:px-2 py-1.5 border border-slate-200 font-medium break-words">{it.description || "Item"}</td>
+                  <td className="px-1.5 sm:px-2 py-1.5 border border-slate-200 text-right text-slate-500 break-words">{money(it.unitPrice || 0, doc.currency)}</td>
                   <td className="px-1.5 sm:px-2 py-1.5 border border-slate-200 text-center text-slate-500">{it.qty || 0}</td>
-                  <td className="px-1.5 sm:px-2 py-1.5 border border-slate-200 text-right font-bold">{money((it.qty || 0) * (it.unitPrice || 0), doc.currency)}</td>
+                  <td className="px-1.5 sm:px-2 py-1.5 border border-slate-200 text-right font-bold break-words">{money((it.qty || 0) * (it.unitPrice || 0), doc.currency)}</td>
                 </tr>
               ))}
             </tbody>
@@ -1042,32 +1042,26 @@ function PreviewDocument({ doc }: { doc: BillingDoc }) {
 
           {/* Totals & payment details */}
           <div className="flex justify-between items-start gap-4 mt-3">
-            <div className="text-[10px] space-y-2 max-w-[50%]">
+            <div className="text-[10px] space-y-2 min-w-0 max-w-[50%] break-words">
               {doc.paymentMethod && (
                 <div>
                   <p className="text-[9px] font-bold text-amber-600 uppercase tracking-widest">Payment details</p>
                   <p className="text-slate-600 whitespace-pre-wrap">{doc.paymentMethod}</p>
                 </div>
               )}
-              {doc.notes && (
-                <div>
-                  <p className="text-[9px] font-bold text-amber-600 uppercase tracking-widest">Notes</p>
-                  <p className="text-slate-600 whitespace-pre-wrap">{doc.notes}</p>
-                </div>
-              )}
             </div>
-            <div>
-              <div className="w-56 space-y-1 text-[10px]">
+            <div className="min-w-0 shrink-0">
+              <div className="w-52 sm:w-56 space-y-1 text-[10px]">
                 <TotalLine label="Subtotal" value={money(totals.subtotal, doc.currency)} />
                 <TotalLine label="T & T" value={money(totals.taxAmount - totals.discountAmount + totals.tt, doc.currency)} />
-                <div className="flex justify-between items-center bg-orange-50 border border-slate-200 px-2 py-1 font-extrabold">
+                <div className="flex justify-between items-center bg-[#FFF7ED] border border-slate-200 border-b-2 border-b-amber-600 px-2 py-1 font-extrabold">
                   <span className="uppercase text-[9px] text-slate-700">Total</span>
                   <span className="tabular-nums text-amber-600 text-sm">{money(grandTotal, doc.currency)}</span>
                 </div>
               </div>
               {/* Signature stamp — under the total */}
               <div className="flex justify-end mt-2">
-                <img src={sistastampUrl} alt="Payment stamp" className="w-14 h-14 sm:w-16 sm:h-16 object-contain" />
+                <img src={sistastampUrl} alt="Payment stamp" className="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-sm" />
               </div>
             </div>
           </div>
@@ -1100,26 +1094,15 @@ function PreviewDocument({ doc }: { doc: BillingDoc }) {
               </p>
             )}
           </div>
-          {/* Receipt — payment info if present */}
-          {(doc.paymentMethod || doc.notes) && (
-            <div className="mt-3 pt-2 text-[10px] space-y-1 text-center">
-              {doc.paymentMethod && (
-                <p className="text-slate-600"><span className="font-semibold text-slate-500">Payment: </span>{doc.paymentMethod}</p>
-              )}
-              {doc.notes && (
-                <p className="text-slate-600"><span className="font-semibold text-slate-500">Note: </span>{doc.notes}</p>
-              )}
-            </div>
-          )}
           {/* Signature stamp — under the total */}
           <div className="flex justify-end mt-2">
-            <img src={sistastampUrl} alt="Payment stamp" className="w-14 h-14 sm:w-16 sm:h-16 object-contain" />
+            <img src={sistastampUrl} alt="Payment stamp" className="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-sm" />
           </div>
         </>
       )}
 
       {/* Footer — Ts & Cs */}
-      <div className="mt-6 border-t-2 border-amber-500 pt-2 text-center">
+      <div className="mt-6 border-t-2 border-amber-600 pt-2 text-center">
         <p className="text-[9px] font-extrabold text-amber-600 uppercase tracking-widest">Ts &amp; Cs</p>
         <p className="text-[9px] text-slate-500 mt-1 px-2 whitespace-pre-wrap">
           {doc.terms ||

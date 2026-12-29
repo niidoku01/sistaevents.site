@@ -49,8 +49,6 @@ import flower5 from "@/assets/flowers/flower 5.jpg?responsive";
 // Hero/About images
 import sistaEvents from "@/assets/sista-events.jpeg?responsive";
 import sabout from "@/assets/sabout.jpeg?responsive";
-import sistalogo from "@/assets/sistalogo.svg";
-import decSistaLogoSvg from "@/assets/dec.sista logo.svg";
 // Pre-rendered from @/assets/dec.sista logo.svg for sharp high-DPI rendering & fast splash load
 import decSistaLogo128 from "@/assets/dec-sista-logo-128.webp";
 import decSistaLogo256 from "@/assets/dec-sista-logo-256.webp";
@@ -69,8 +67,6 @@ export const images = {
   misc: {
     sistaEvents,
     sabout,
-    sistalogo,
-    decSistaLogoSvg,
     decSistaLogo: decSistaLogo256,
     decSistaLogoSrcSet,
   },

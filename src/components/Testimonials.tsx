@@ -63,7 +63,7 @@ const TestimonialsHeading = ({ average }: { average?: number }) => (
      Testimonials
     </h2>
     <p className="hidden sm:block text-lg text-muted-foreground max-w-3xl mx-auto mb-2 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-200">
-     Read what clients say about us
+     What clients say about us
     </p>
 
     {average !== undefined && (

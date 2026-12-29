@@ -57,7 +57,6 @@ export function buildBillingHtml(doc: BillingDoc): string {
     <div class="summary-grid">
       <div class="notes">
         ${doc.paymentMethod ? `<h3>Payment details</h3><p>${text(doc.paymentMethod)}</p>` : ""}
-        ${doc.notes ? `<h3>Notes</h3><p>${text(doc.notes)}</p>` : ""}
       </div>
       <div class="totals">
         <div><span>Subtotal</span><strong>${money(totals.subtotal, doc.currency)}</strong></div>
@@ -72,8 +71,6 @@ export function buildBillingHtml(doc: BillingDoc): string {
     <div class="receipt-total"><h3>${totalLabel}</h3><strong>${money(totalValue, doc.currency)}</strong>
       ${doc.deposit > 0 && totals.total > doc.deposit ? `<p>Total bill: ${money(totals.total, doc.currency)} | Balance due: ${money(totals.balanceDue, doc.currency)}</p>` : ""}
     </div>
-    ${doc.paymentMethod ? `<p class="center muted"><b>Payment:</b> ${text(doc.paymentMethod)}</p>` : ""}
-    ${doc.notes ? `<p class="center muted"><b>Note:</b> ${text(doc.notes)}</p>` : ""}
     <img class="stamp receipt-stamp" src="${stamp}" alt="Payment stamp" />`;
 
   return `<!doctype html>
@@ -88,11 +85,11 @@ export function buildBillingHtml(doc: BillingDoc): string {
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; background: #e2e8f0; color: #1e293b; font-family: Arial, Helvetica, sans-serif; font-size: 11px; }
   body { min-width: 0; }
-  .paper { width: min(794px, 100%); min-height: 1123px; margin: 24px auto; padding: 56px 58px 66px; background: ${isInvoice ? "#ffffff" : RECEIPT_PAPER}; position: relative; overflow: hidden; }
+  .paper { width: min(794px, 100%); min-height: 1123px; margin: 24px auto; padding: 56px 58px 66px; background: ${isInvoice ? "#ffffff" : RECEIPT_PAPER}; display: flex; flex-direction: column; }
   .paper, .paper * { max-width: 100%; }
-  .header, .details, .summary-grid { display: table; width: 100%; table-layout: fixed; }
+  .header, .details, .summary-grid { display: table; width: 100%; table-layout: fixed; flex: none; }
   .header > *, .details > *, .summary-grid > * { display: table-cell; vertical-align: top; }
-  .header { border-bottom: 2px solid #f59e0b; padding-bottom: 14px; }
+  .header { border-bottom: 2px solid #d97706; padding-bottom: 14px; }
   .header h1 { margin: 0; font-size: 31px; letter-spacing: 1px; }
   .brand { text-align: right; }
   .logo { display: block; width: 76px; height: 76px; object-fit: contain; margin: 0 0 5px auto; }
@@ -122,7 +119,7 @@ export function buildBillingHtml(doc: BillingDoc): string {
   .grand-total { margin-top: 5px; background: #fff7ed; border: 1px solid #e2e8f0; border-bottom: 2px solid #d97706; font-size: 14px; }
   .grand-total span { color: #334155; text-transform: uppercase; font-size: 9px; }
   .grand-total strong { color: #d97706; }
-  .stamp { display: block; width: 68px; height: 68px; object-fit: contain; margin: 10px 0 0 auto; }
+  .stamp { display: block; width: 92px; height: 92px; object-fit: contain; margin: 10px 0 0 auto; }
   .receipt-items { margin-top: 30px; }
   .receipt-items p { margin: 0 0 8px; font-size: 15px; font-style: italic; font-weight: 700; overflow-wrap: anywhere; }
   .receipt-total { text-align: center; margin: 42px 0 18px; }
@@ -130,7 +127,7 @@ export function buildBillingHtml(doc: BillingDoc): string {
   .receipt-total strong { color: #d97706; font-size: 30px; }
   .receipt-total p { color: #64748b; margin: 8px 0 0; }
   .receipt-stamp { margin-top: 18px; }
-  .footer { position: absolute; left: 58px; right: 58px; bottom: 25px; border-top: 2px solid #d97706; padding-top: 8px; text-align: center; }
+  .footer { margin-top: auto; padding-top: 24px; border-top: 2px solid #d97706; text-align: center; }
   .footer p { margin: 3px 0; color: #64748b; font-size: 9px; overflow-wrap: anywhere; }
   .footer .eyebrow { color: #d97706; }
   @media screen { .paper { box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75); } }
@@ -147,13 +144,13 @@ export function buildBillingHtml(doc: BillingDoc): string {
     .summary-grid { display: block; }
     .notes, .totals { display: block; width: 100%; padding-right: 0; }
     .totals { margin-top: 16px; }
-    .footer { position: static; margin-top: 32px; }
+    .footer { margin-top: 32px; }
   }
   @media print {
     html, body { width: 210mm; min-width: 0; background: #fff; }
     body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .paper { width: 210mm; min-height: 297mm; margin: 0; padding: 15mm 15.5mm 18mm; box-shadow: none; page-break-after: always; }
-    .footer { left: 15.5mm; right: 15.5mm; bottom: 7mm; }
+    .footer { padding-top: 6mm; }
     .items tr, .items img, .summary-grid { page-break-inside: avoid; }
   }
 </style>

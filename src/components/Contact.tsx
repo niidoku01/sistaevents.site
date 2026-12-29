@@ -325,9 +325,6 @@ export const Contact = () => {
           <p className="hidden sm:block text-lg text-muted-foreground max-w-2xl mx-auto">
             Let's discuss how we can make your event extraordinary
           </p>
-          <p className="sm:hidden text-sm text-muted-foreground max-w-2xl mx-auto">
-            Tell us what you need and we’ll help you plan it.
-          </p>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-5 sm:gap-8 lg:gap-12">

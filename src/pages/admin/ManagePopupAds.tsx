@@ -431,7 +431,7 @@ const ManagePopupAds = () => {
         </Badge>
       </div>
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
         {/* Create Ad Card */}
         <Card className="border-slate-200/60 bg-white/60 shadow-xs backdrop-blur-sm">
           <CardHeader className="pb-4">
@@ -603,16 +603,22 @@ const ManagePopupAds = () => {
                   form.celebratory ? "ring-2 ring-amber-300/70" : ""
                 }`}
               >
-                <span className="absolute left-2 top-2 z-20 rounded-full border border-white/25 bg-slate-950/75 px-1.5 py-0.5 text-[9px] font-semibold uppercase leading-none tracking-wider text-white">
+                <span className="ad-overlay-tag absolute left-1.5 top-1.5 z-20 rounded-full px-1.5 py-0.5 text-[8px] font-bold uppercase leading-none tracking-wider sm:left-2 sm:top-2 sm:px-2 sm:text-[9px]">
                   Ad
                 </span>
-                <div className="relative flex min-h-[160px] w-full items-center justify-center bg-slate-950/15">
+                <span
+                  aria-hidden="true"
+                  className="ad-overlay-tag absolute right-1.5 top-1.5 z-20 flex h-7 w-7 items-center justify-center rounded-full sm:right-2 sm:top-2 sm:h-8 sm:w-8"
+                >
+                  <X className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                </span>
+                <div className="relative flex min-h-[160px] w-full items-center justify-center bg-white/10">
                   {form.imageUrl ? (
                     <img
                       src={form.imageUrl}
                       alt="Ad preview"
-                      className="block max-h-[260px] w-full object-contain"
-                      style={{ imageRendering: "auto", filter: "contrast(1.03) saturate(1.04)" }}
+                      className="block max-h-[280px] w-full object-contain"
+                      style={{ imageRendering: "auto" }}
                       loading="eager"
                       decoding="async"
                       width={1200}
@@ -628,20 +634,20 @@ const ManagePopupAds = () => {
                     <ConfettiBurst count={30} distance="380px" className="absolute inset-0 z-10" />
                   )}
                 </div>
-                <div className="flex items-center justify-between gap-2 border-t border-white/20 bg-slate-950/65 px-3 py-2 backdrop-blur-md">
-                  <span className="inline-flex min-w-0 items-center truncate rounded-full bg-linear-to-r from-[#FFD700] via-amber-400 to-amber-500 px-3 py-1 text-[10px] font-bold text-slate-950 shadow-xs">
-                    {form.ctaText || "Book Now"}
-                  </span>
+                <div className="flex items-center justify-between gap-2 border-t border-white/20 bg-slate-950/70 px-3 py-2.5 backdrop-blur-xl">
                   <Badge
                     variant={form.active ? "default" : "secondary"}
                     className={
                       form.active
-                        ? "shrink-0 border-emerald-400/40 bg-emerald-500/20 text-[10px] text-emerald-200"
-                        : "shrink-0 border-white/20 bg-white/15 text-[10px] text-white"
+                        ? "shrink-0 border-emerald-400/40 bg-emerald-500/20 text-[10px] font-semibold text-emerald-200"
+                        : "shrink-0 border-white/25 bg-white/15 text-[10px] font-semibold text-white"
                     }
                   >
                     {form.active ? "Live" : "Inactive"}
                   </Badge>
+                  <span className="inline-flex min-w-0 items-center whitespace-nowrap rounded-full bg-linear-to-r from-[#FFD700] via-amber-400 to-amber-500 px-4 py-1.5 text-xs font-extrabold text-slate-950 shadow-xs">
+                    {form.ctaText || "Book Now"}
+                  </span>
                 </div>
               </div>
             </div>

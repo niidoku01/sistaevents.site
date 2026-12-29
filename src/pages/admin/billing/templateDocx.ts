@@ -238,7 +238,7 @@ function buildItemsTable(doc: BillingDoc, media?: BillingMedia): (Table | Paragr
         new ImageRun({
           type: "png",
           data: media.stamp,
-          transformation: { width: 68, height: 68 },
+          transformation: { width: 92, height: 92 },
         }),
       ],
     });
@@ -292,28 +292,6 @@ function buildItemsTable(doc: BillingDoc, media?: BillingMedia): (Table | Paragr
                 ),
               ],
               { alignment: AlignmentType.CENTER, spacing: { after: 60 } }
-            ),
-          ]
-        : []),
-      ...(doc.paymentMethod
-        ? [
-            p(
-              [
-                run("Payment: ", { bold: true, color: MUTED, size: 16 }),
-                run(doc.paymentMethod, { color: DARK, size: 16 }),
-              ],
-              { alignment: AlignmentType.CENTER, spacing: { before: 20, after: 20 } }
-            ),
-          ]
-        : []),
-      ...(doc.notes
-        ? [
-            p(
-              [
-                run("Note: ", { bold: true, color: MUTED, size: 16 }),
-                run(doc.notes, { color: DARK, size: 16 }),
-              ],
-              { alignment: AlignmentType.CENTER, spacing: { before: 20, after: 20 } }
             ),
           ]
         : []),
@@ -505,14 +483,6 @@ function buildItemsTable(doc: BillingDoc, media?: BillingMedia): (Table | Paragr
       p([run(doc.paymentMethod, { color: MUTED, size: 17 })], { spacing: { after: 40 } })
     );
   }
-  if (doc.notes) {
-    leftInfo.push(
-      p([run("NOTES", { bold: true, allCaps: true, color: ACCENT, size: 15 })], {
-        spacing: { before: 20, after: 20 },
-      }),
-      p([run(doc.notes, { color: MUTED, size: 17 })], { spacing: { after: 40 } })
-    );
-  }
   if (leftInfo.length === 0) {
     leftInfo.push(p([""], { spacing: { after: 0 } }));
   }
@@ -585,7 +555,7 @@ export function buildBillingDocx(doc: BillingDoc, media?: BillingMedia): Documen
               new Paragraph({
                 alignment: AlignmentType.CENTER,
                 border: {
-                  top: { style: BorderStyle.SINGLE, size: 6, color: ACCENT, space: 6 },
+                  top: { style: BorderStyle.SINGLE, size: 8, color: ACCENT, space: 6 },
                 },
                 spacing: { before: 120 },
                 children: [run("Ts & Cs", { bold: true, color: ACCENT, size: 15 })],
@@ -624,7 +594,7 @@ export async function downloadBillingDocx(doc: BillingDoc): Promise<void> {
 
   try {
     const { loadLogoPng, loadStampPng } = await import("./logoRaster");
-    const results = await Promise.allSettled([loadLogoPng(300), loadStampPng(256)]);
+    const results = await Promise.allSettled([loadLogoPng(300), loadStampPng(400)]);
     if (results[0].status === "fulfilled") logo = results[0].value;
     if (results[1].status === "fulfilled") stamp = results[1].value;
   } catch {

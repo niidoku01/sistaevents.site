@@ -42,12 +42,6 @@ export const Services = () => {
           <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4">
             Our Services
           </h2>
-          <p className="hidden sm:block text-lg text-muted-foreground max-w-2xl mx-auto">
-            Comprehensive event planning solutions tailored to your needs
-          </p>
-          <p className="sm:hidden text-sm text-muted-foreground max-w-2xl mx-auto">
-            Event services tailored to your needs
-          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8" data-reveal-stagger>

@@ -29,6 +29,12 @@ const categoryMobileLabelMap: Record<Category, string> = {
   corporate: "Corporate",
 };
 
+const categoryArrowColorMap: Record<Category, string> = {
+  weddings: "text-amber-600",
+  funerals: "text-red-600",
+  corporate: "text-black",
+};
+
 type CollectionImage = {
   _id: string;
   url: string | null;
@@ -41,11 +47,11 @@ type CollectionImage = {
 
 // Matches the masonry column counts below so the browser requests the right
 // variant instead of guessing and over-fetching large files.
-const GRID_SIZES = "(min-width: 1536px) 25vw, (min-width: 1280px) 33vw, 50vw";
-const COVER_SIZES = "(max-width: 640px) 100vw, 33vw";
+const GRID_SIZES = "(min-width: 1536px) 300px, (min-width: 1280px) 400px, (min-width: 640px) 47vw, 50vw";
+const COVER_SIZES = "(min-width: 1280px) 400px, (min-width: 1024px) 31vw, (min-width: 640px) 47vw, calc(100vw - 2rem)";
 const LIGHTBOX_SIZES = "100vw";
-const PRIORITY_GRID_IMAGES = 2;
-const EAGER_GRID_IMAGES = 6;
+const PRIORITY_GRID_IMAGES = 1;
+const EAGER_GRID_IMAGES = 3;
 const INITIAL_VISIBLE_IMAGES = 12;
 const LOAD_MORE_STEP = 12;
 
@@ -429,7 +435,7 @@ export default function OurCollection() {
               <div className="absolute -top-16 -right-16 h-40 w-40 rounded-full bg-amber-200/35 blur-3xl" />
               <div className="absolute -bottom-16 -left-16 h-44 w-44 rounded-full bg-sky-200/35 blur-3xl" />
 
-              <div className="relative">
+              <div className="relative text-center">
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold bg-gradient-accent bg-clip-text text-transparent tracking-tight">Our collection</h1>
               </div>
             </div>
@@ -481,8 +487,8 @@ export default function OurCollection() {
                                   <p className="mt-0.5 text-xs sm:text-sm font-medium text-slate-500/75">/ Celebrations</p>
                                 )}
                               </div>
-                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/80 bg-cyan-50/40 text-amber-700 shadow-inner ring-1 ring-cyan-100/70 backdrop-blur-sm transition-all duration-300 group-hover:border-amber-500 group-hover:bg-amber-500 group-hover:text-white">
-                                <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
+                              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/80 bg-cyan-50/20 text-amber-700 shadow-inner ring-1 ring-cyan-100/70 backdrop-blur-sm transition-all duration-300 group-hover:border-amber-500/40 group-hover:bg-amber-500/20">
+                                <ArrowUpRight className={`h-4 w-4 ${categoryArrowColorMap[category]} transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5`} aria-hidden="true" />
                               </span>
                             </div>
                           </div>

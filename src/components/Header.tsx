@@ -114,8 +114,8 @@ export const Header = () => {
             <img
               src={images.misc.decSistaLogo}
               srcSet={images.misc.decSistaLogoSrcSet}
-              sizes="72px"
-              alt="Sista Events & Rentals home"
+              sizes="(max-width: 47.99rem) 48px, (max-width: 63.99rem) 60px, 68px"
+              alt=""
               className="logo-icon header-logo"
               loading="eager"
               decoding="async"
@@ -124,8 +124,13 @@ export const Header = () => {
               height={512}
             />
             <div className="header-brand-name min-w-0 max-w-[calc(100vw-8rem)]">
-              <p className="text-xs sm:text-base md:text-lg lg:text-xl font-bold bg-gradient-to-r from-black/60 via-black to-black/60 bg-clip-text text-transparent truncate whitespace-nowrap">
-                SISTA EVENTS AND RENTALS
+              <p className="flex flex-col font-bold leading-tight text-gold-700 group-hover:text-accent transition-colors duration-300">
+                <span className="font-extrabold tracking-[0.40em] text-xs sm:text-base md:text-lg lg:text-xl">
+                  SISTA
+                </span>
+                <span className="whitespace-nowrap text-[0.80em] tracking-[0.10em] text-black/70">
+                  EVENTS AND RENTALS
+                </span>
               </p>
             </div>
           </Link>

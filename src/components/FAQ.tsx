@@ -58,7 +58,7 @@ export const FAQ = () => {
             Frequently Asked Questions
           </h2>
           <p className="hidden sm:block text-lg text-muted-foreground max-w-2xl mx-auto">
-            Got questions? We've got quick answers to common questions about our services.
+            Got questions? We've got answers to common questions about our services.
           </p>
          
         </div>

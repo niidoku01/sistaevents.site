@@ -9,7 +9,6 @@ const packages = [
   {
     name: "Basic",
     price: "From ₵2,500",
-    description: "Perfect for intimate gatherings and small events",
     features: [
       "Up to 50 guests",
       "Basic table & chair setup",
@@ -33,7 +32,6 @@ const packages = [
   {
     name: "Premium",
     price: "From ₵5,000",
-    description: "Our most popular choice for medium-sized events",
     features: [
       "Up to 100 guests",
       "Premium furniture selection",
@@ -61,7 +59,6 @@ const packages = [
   {
     name: "Luxury",
     price: "From ₵10,000",
-    description: "Complete event transformation for grand celebrations",
     features: [
       "Unlimited guests",
       "Full event design package",
@@ -107,7 +104,6 @@ export const Packages = () => {
       ? JSON.stringify({
           name: pkg.name,
           price: pkg.price,
-          description: pkg.description,
           features: pkg.features,
         })
       : packageName;
@@ -149,11 +145,9 @@ export const Packages = () => {
             Event Packages
           </h2>
           <p className="hidden sm:block text-lg text-muted-foreground max-w-2xl mx-auto">
-            Choose a package that fits your event size and budget. All packages are customizable!
+            Choose a package that suits your budget. All packages are customizable!
           </p>
-          <p className="sm:hidden text-sm text-muted-foreground max-w-2xl mx-auto">
-            Flexible packages for every event and budget.
-          </p>
+      
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto" data-reveal-stagger>

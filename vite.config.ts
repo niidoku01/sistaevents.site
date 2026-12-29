@@ -26,7 +26,7 @@ const RESPONSIVE_OUTPUT_PREFIX = "/res/img/";
 const COLLECTION_DIR = path.resolve(process.cwd(), "src/assets/collections");
 // Bump when the encoding settings below change so browsers don't keep serving
 // stale variants from a previous build (the file names are not content-hashed).
-const VARIANT_VERSION = "v5";
+const VARIANT_VERSION = "v6";
 
 function responsiveImages(): Plugin {
   const cache = new Map<string, string>();
@@ -63,8 +63,8 @@ function responsiveImages(): Plugin {
             fastShrinkOnLoad: false,
           })
           .webp({
-            quality: width >= 1920 ? 95 : width >= 1080 ? 94 : width >= 768 ? 92 : 90,
-            effort: 6,
+            quality: width >= 1920 ? 86 : width >= 1080 ? 84 : width >= 768 ? 82 : 80,
+            effort: 5,
             smartSubsample: true,
           })
           .toFile(outFile);

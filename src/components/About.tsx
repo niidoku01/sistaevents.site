@@ -2,6 +2,7 @@ import { CheckCircle2 } from "lucide-react";
 import { images } from "@/lib/imageImports";
 
 const features = [
+  "Over 5 years of experience",
   "Premium quality event logistics",
   "Professional delivery & setup",
   "Flexible rental periods",
@@ -19,12 +20,6 @@ export const About = () => {
             <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground mb-4 sm:mb-6">
               Why Choose Us ?
             </h2>
-            <p className="hidden sm:block text-lg text-muted-foreground mb-8">
-              With over 5 years of experience, we've transformed countless events into memorable experiences. Our touch of excellence and attention to detail sets us apart in the event planning industry.
-            </p>
-            <p className="sm:hidden text-sm text-muted-foreground mb-5">
-              5+ years delivering memorable events with premium quality and reliable support.
-            </p>
             <div className="grid gap-3 sm:gap-4">
               {features.map((feature, index) => (
                 <div
